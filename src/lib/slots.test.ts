@@ -11,8 +11,8 @@ function hoursOf(dayKey: string): string[] {
 }
 
 describe("generateSlots — horario por día", () => {
-  it("lunes, miércoles y viernes terminan a las 19:20 (sin 19:40)", () => {
-    for (const day of ["2026-11-30", "2026-12-02", "2026-12-04"]) {
+  it("lunes, martes, miércoles y viernes terminan a las 19:20 (sin 19:40)", () => {
+    for (const day of ["2026-11-30", "2026-12-01", "2026-12-02", "2026-12-04"]) {
       const hours = hoursOf(day)
       expect(hours[0]).toBe("14:00")
       expect(hours[hours.length - 1]).toBe("19:20")
@@ -21,8 +21,8 @@ describe("generateSlots — horario por día", () => {
     }
   })
 
-  it("martes, jueves y sábado mantienen el de 19:40", () => {
-    for (const day of ["2026-12-01", "2026-12-03", "2026-12-05"]) {
+  it("jueves y sábado mantienen el de 19:40", () => {
+    for (const day of ["2026-12-03", "2026-12-05"]) {
       const hours = hoursOf(day)
       expect(hours[hours.length - 1]).toBe("19:40")
       expect(hours).toHaveLength(18)
