@@ -280,7 +280,7 @@ function AnalizadorCard() {
             <p className="mt-2 font-display font-bold text-xl md:text-2xl text-white/90">Descubrilo gratis ahora.</p>
             <p className="mt-4 max-w-lg text-base md:text-lg text-white/70 leading-relaxed">
               Bajá el <b className="text-white">Analizador KUNZERA</b>: revisa <b className="text-white">411 ajustes</b> de tu Windows y
-              te dice qué porcentaje está mal configurado.
+              te dice cuántos están mal configurados.
             </p>
             <ul className="mt-4 flex flex-wrap gap-2">
               {["Solo mira, no cambia nada", "Resultado en segundos", "Windows 10 y 11"].map((t) => (
@@ -374,10 +374,10 @@ function AnalizadorCard() {
 // los números no son de nadie, solo muestran qué te devuelve el programa).
 // Igual que la pantalla real del Analizador (15/12): % mal por parte, criticas marcadas.
 const PREVIEW_PARTS = [
-  { name: "Prioridad de juegos", pct: 100, crit: true },
-  { name: "Energía y procesador", pct: 90, crit: true },
-  { name: "Windows y núcleo", pct: 87, crit: true },
-  { name: "Discos", pct: 100, crit: false },
+  { name: "Prioridad de juegos", pct: 100, bad: 40, crit: true },
+  { name: "Energía y procesador", pct: 90, bad: 18, crit: true },
+  { name: "Windows y núcleo", pct: 87, bad: 111, crit: true },
+  { name: "Discos", pct: 100, bad: 51, crit: false },
 ]
 
 function ResultPreview() {
@@ -390,8 +390,8 @@ function ResultPreview() {
         </span>
       </div>
       <div className="mt-3 flex items-baseline gap-3">
-        <span className="font-display font-black text-5xl text-brand-500 leading-none">86%</span>
-        <span className="text-sm font-bold uppercase text-white/70 leading-snug">Windows mal configurado</span>
+        <span className="font-display font-black text-5xl text-brand-500 leading-none">349</span>
+        <span className="text-sm font-bold uppercase text-white/70 leading-snug">Ajustes de Windows mal configurados</span>
       </div>
       <div className="mt-4 space-y-2.5">
         {PREVIEW_PARTS.map((p) => (
@@ -403,7 +403,7 @@ function ResultPreview() {
                   <span className="rounded bg-brand-600 px-1 py-px text-[9px] font-bold text-white">CRÍTICO</span>
                 )}
               </span>
-              <span className="font-bold text-brand-400">{p.pct}% mal</span>
+              <span className="font-bold text-brand-400">{p.bad} mal</span>
             </div>
             <div className="h-1.5 rounded-full bg-white/[0.07] overflow-hidden">
               <div className="h-full rounded-full bg-gradient-to-r from-brand-400 to-brand-700" style={{ width: `${p.pct}%` }} />
