@@ -279,8 +279,8 @@ function AnalizadorCard() {
             </h2>
             <p className="mt-2 font-display font-bold text-xl md:text-2xl text-white/90">Descubrilo gratis ahora.</p>
             <p className="mt-4 max-w-lg text-base md:text-lg text-white/70 leading-relaxed">
-              Bajá el <b className="text-white">Analizador KUNZERA</b>: revisa <b className="text-white">411 ajustes</b> de tu PC y
-              te dice cuántos están mal configurados para jugar.
+              Bajá el <b className="text-white">Analizador KUNZERA</b>: revisa <b className="text-white">411 ajustes</b> de tu Windows y
+              te dice qué porcentaje está mal configurado.
             </p>
             <ul className="mt-4 flex flex-wrap gap-2">
               {["Solo mira, no cambia nada", "Resultado en segundos", "Windows 10 y 11"].map((t) => (
@@ -372,11 +372,12 @@ function AnalizadorCard() {
 
 // Mini maqueta de la pantalla de resultado del Analizador (marcada como ejemplo:
 // los números no son de nadie, solo muestran qué te devuelve el programa).
+// Igual que la pantalla real del Analizador (15/12): % mal por parte, criticas marcadas.
 const PREVIEW_PARTS = [
-  { name: "Windows", pct: 38 },
-  { name: "Placa de video", pct: 55 },
-  { name: "Procesador y energía", pct: 30 },
-  { name: "Mouse y teclado", pct: 70 },
+  { name: "Prioridad de juegos", pct: 100, crit: true },
+  { name: "Energía y procesador", pct: 90, crit: true },
+  { name: "Windows y núcleo", pct: 87, crit: true },
+  { name: "Discos", pct: 100, crit: false },
 ]
 
 function ResultPreview() {
@@ -385,19 +386,24 @@ function ResultPreview() {
       <div className="flex items-center justify-between">
         <span className="text-[11px] font-mono uppercase tracking-widest text-white/40">Ejemplo de resultado</span>
         <span className="rounded-full bg-brand-600/20 border border-brand-600/50 px-2.5 py-0.5 text-[11px] font-bold text-brand-300">
-          PC SIN OPTIMIZAR
+          ⚠ ESTADO CRÍTICO
         </span>
       </div>
       <div className="mt-3 flex items-baseline gap-3">
-        <span className="font-display font-black text-5xl text-brand-500 leading-none">187</span>
-        <span className="text-sm text-white/70 leading-snug">ajustes mal configurados para jugar</span>
+        <span className="font-display font-black text-5xl text-brand-500 leading-none">86%</span>
+        <span className="text-sm font-bold uppercase text-white/70 leading-snug">Windows mal configurado</span>
       </div>
       <div className="mt-4 space-y-2.5">
         {PREVIEW_PARTS.map((p) => (
           <div key={p.name}>
             <div className="flex justify-between text-xs text-white/60 mb-1">
-              <span>{p.name}</span>
-              <span className="font-mono">{p.pct}%</span>
+              <span className="flex items-center gap-1.5">
+                {p.name}
+                {p.crit && (
+                  <span className="rounded bg-brand-600 px-1 py-px text-[9px] font-bold text-white">CRÍTICO</span>
+                )}
+              </span>
+              <span className="font-bold text-brand-400">{p.pct}% mal</span>
             </div>
             <div className="h-1.5 rounded-full bg-white/[0.07] overflow-hidden">
               <div className="h-full rounded-full bg-gradient-to-r from-brand-400 to-brand-700" style={{ width: `${p.pct}%` }} />
