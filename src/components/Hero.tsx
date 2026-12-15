@@ -1,5 +1,5 @@
 import { motion } from "framer-motion"
-import { ArrowRight, Check, Download, Monitor, ScanSearch } from "lucide-react"
+import { ArrowRight, Check, Download, ScanSearch } from "lucide-react"
 import { useEffect, useState } from "react"
 import { openChat } from "../lib/chatBus"
 import { useSiteConfig } from "../hooks/useWaMessages"
@@ -271,11 +271,11 @@ function AnalizadorCard() {
         {/* Celular: mandar el link a la compu */}
         <div className="md:hidden mt-3.5">
           <button onClick={sendToPc} className="btn-ghost w-full justify-center !py-3 text-sm">
-            {copied ? <Check className="h-4 w-4" /> : <Monitor className="h-4 w-4" />}
-            {copied ? "¡Link copiado! Pegalo en tu compu" : "Mandame el link a la compu"}
+            {copied ? <Check className="h-4 w-4" /> : <Download className="h-4 w-4" />}
+            {copied ? "¡Link copiado! Pegalo en tu compu" : "Analizá tu PC gratis"}
           </button>
           <p className="mt-2 text-center text-[11px] text-white/45">
-            Se abre en la compu: <span className="font-mono text-brand-300">kunzera.com/analizador</span>
+            (Link de descarga válido solo para PC: <span className="font-mono text-brand-300">kunzera.com/analizador</span>)
           </p>
         </div>
       </div>
