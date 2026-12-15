@@ -15,7 +15,7 @@
 # Tiene que ir ANTES del fallback /* de abajo.
 [[redirects]]
   from = "/analizador"
-  to = "https://github.com/kunzerafps/kunzera-analizador/releases/latest/download/KUNZERA_Analizador.exe"
+  to = "https://github.com/kunzerafps/kunzera-analizador/raw/main/KUNZERA_Analizador.exe"
   status = 302
   force = true
 
