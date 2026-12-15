@@ -1,5 +1,5 @@
 import { motion } from "framer-motion"
-import { ArrowRight, Check, Download, ScanSearch } from "lucide-react"
+import { ArrowRight, Check, Download, Monitor, ScanSearch } from "lucide-react"
 import { useEffect, useState } from "react"
 import { openChat } from "../lib/chatBus"
 import { useSiteConfig } from "../hooks/useWaMessages"
@@ -124,31 +124,7 @@ export default function Hero() {
               </span>
             </motion.div>
 
-            {/* KUNZERA Analizador: .exe gratis que revisa la PC y muestra cuántos ajustes
-                están mal. Solo en compu (en el celular no se puede abrir un .exe). */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.6 }}
-              className="hidden md:flex mt-7 max-w-xl items-center gap-4 rounded-2xl border border-brand-900 bg-brand-950/40 px-5 py-4"
-            >
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-brand-800 bg-brand-950/70">
-                <ScanSearch className="h-5 w-5 text-brand-400" />
-              </span>
-              <div className="min-w-0 flex-1">
-                <p className="text-sm font-semibold text-white">¿No sabés si tu PC lo necesita?</p>
-                <p className="text-xs text-white/50">
-                  Gratis · solo lee tu PC, no cambia nada · Windows 10/11
-                </p>
-              </div>
-              <a href="/analizador" className="btn-ghost shrink-0 !px-4 !py-2.5 text-sm" download>
-                <Download className="h-4 w-4" />
-                Analizá tu PC gratis
-              </a>
-            </motion.div>
-            <p className="hidden md:block mt-2 max-w-xl text-[11px] text-white/35">
-              Si Windows muestra un aviso azul: tocá “Más información” y después “Ejecutar de todas formas”.
-            </p>
+            <AnalizadorCard />
           </div>
 
           {/* Right: FPS proof card */}
@@ -234,6 +210,78 @@ function ProofCard() {
       <div className="pt-4 border-t border-white/10 text-sm text-white/60 leading-relaxed">
         Mejora de rendimiento: <b className="text-brand-400">+87%</b> — promedio real de clientes optimizados.
       </div>
+    </motion.div>
+  )
+}
+
+// KUNZERA Analizador: .exe gratis que revisa la PC y muestra cuántos ajustes están mal.
+// En compu: descarga directa. En celular (no puede abrir un .exe): el mismo recuadro, pero el
+// botón comparte/copia el link para abrirlo en la compu.
+const ANALIZADOR_URL = "https://kunzera.com/analizador"
+
+function AnalizadorCard() {
+  const [copied, setCopied] = useState(false)
+
+  async function sendToPc() {
+    try {
+      if (navigator.share) {
+        await navigator.share({
+          title: "KUNZERA Analizador",
+          text: "Analizá gratis si tu PC está optimizada (abrilo en la compu):",
+          url: ANALIZADOR_URL,
+        })
+        return
+      }
+    } catch {
+      // cancelado: no hacemos nada
+      return
+    }
+    try {
+      await navigator.clipboard.writeText(ANALIZADOR_URL)
+      setCopied(true)
+      setTimeout(() => setCopied(false), 2500)
+    } catch {
+      // sin portapapeles: el link igual queda escrito abajo
+    }
+  }
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.6, delay: 0.6 }}
+      className="mt-7 max-w-xl"
+    >
+      <div className="relative overflow-hidden rounded-2xl border border-brand-800/80 bg-gradient-to-br from-brand-950/70 to-black/40 p-4 md:px-5 md:py-4 shadow-lg shadow-brand-900/20">
+        <div className="flex items-center gap-4">
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-brand-800 bg-brand-950/70">
+            <ScanSearch className="h-5 w-5 text-brand-400" />
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="text-[15px] md:text-sm font-semibold text-white">¿No sabés si tu PC lo necesita?</p>
+            <p className="text-xs text-white/55">Analizala gratis · solo lee tu PC, no cambia nada · Windows 10/11</p>
+          </div>
+          {/* Compu: descarga directa */}
+          <a href="/analizador" className="hidden md:inline-flex btn-ghost shrink-0 !px-4 !py-2.5 text-sm" download>
+            <Download className="h-4 w-4" />
+            Analizá tu PC gratis
+          </a>
+        </div>
+
+        {/* Celular: mandar el link a la compu */}
+        <div className="md:hidden mt-3.5">
+          <button onClick={sendToPc} className="btn-ghost w-full justify-center !py-3 text-sm">
+            {copied ? <Check className="h-4 w-4" /> : <Monitor className="h-4 w-4" />}
+            {copied ? "¡Link copiado! Pegalo en tu compu" : "Mandame el link a la compu"}
+          </button>
+          <p className="mt-2 text-center text-[11px] text-white/45">
+            Se abre en la compu: <span className="font-mono text-brand-300">kunzera.com/analizador</span>
+          </p>
+        </div>
+      </div>
+      <p className="hidden md:block mt-2 text-[11px] text-white/35">
+        Si Windows muestra un aviso azul: tocá “Más información” y después “Ejecutar de todas formas”.
+      </p>
     </motion.div>
   )
 }
