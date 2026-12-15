@@ -1,5 +1,5 @@
 import { motion } from "framer-motion"
-import { ArrowRight, Check } from "lucide-react"
+import { ArrowRight, Check, Download, ScanSearch } from "lucide-react"
 import { useEffect, useState } from "react"
 import { openChat } from "../lib/chatBus"
 import { useSiteConfig } from "../hooks/useWaMessages"
@@ -123,6 +123,32 @@ export default function Hero() {
                 ★ Sin letra chica, te lo explico yo mismo · Punto de restauración incluido
               </span>
             </motion.div>
+
+            {/* KUNZERA Analizador: .exe gratis que revisa la PC y muestra cuántos ajustes
+                están mal. Solo en compu (en el celular no se puede abrir un .exe). */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, delay: 0.6 }}
+              className="hidden md:flex mt-7 max-w-xl items-center gap-4 rounded-2xl border border-brand-900 bg-brand-950/40 px-5 py-4"
+            >
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-brand-800 bg-brand-950/70">
+                <ScanSearch className="h-5 w-5 text-brand-400" />
+              </span>
+              <div className="min-w-0 flex-1">
+                <p className="text-sm font-semibold text-white">¿No sabés si tu PC lo necesita?</p>
+                <p className="text-xs text-white/50">
+                  Gratis · solo lee tu PC, no cambia nada · Windows 10/11
+                </p>
+              </div>
+              <a href="/analizador" className="btn-ghost shrink-0 !px-4 !py-2.5 text-sm" download>
+                <Download className="h-4 w-4" />
+                Analizá tu PC gratis
+              </a>
+            </motion.div>
+            <p className="hidden md:block mt-2 max-w-xl text-[11px] text-white/35">
+              Si Windows muestra un aviso azul: tocá “Más información” y después “Ejecutar de todas formas”.
+            </p>
           </div>
 
           {/* Right: FPS proof card */}

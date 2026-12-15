@@ -10,6 +10,15 @@
   directory = "netlify/functions"
   node_bundler = "esbuild"
 
+# Descarga del KUNZERA Analizador (.exe gratis que revisa la PC). El archivo vive en
+# GitHub Releases; "latest" hace que el link no cambie al subir una version nueva.
+# Tiene que ir ANTES del fallback /* de abajo.
+[[redirects]]
+  from = "/analizador"
+  to = "https://github.com/kunzerafps/kunzera-analizador/releases/latest/download/KUNZERA_Analizador.exe"
+  status = 302
+  force = true
+
 # SPA fallback: toda ruta desconocida cae a index.html
 [[redirects]]
   from = "/*"
