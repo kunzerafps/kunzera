@@ -10,6 +10,22 @@
   directory = "netlify/functions"
   node_bundler = "esbuild"
 
+# Descarga del KUNZERA Analizador (.exe gratis que revisa la PC). El archivo vive en
+# el repo kunzerafps/kunzera-analizador (rama main): al subir una version nueva con
+# el mismo nombre, el link no cambia. Tiene que ir ANTES del fallback /* de abajo.
+# Netlify distingue mayusculas: /Analizador (el celular la pone sola) va aparte.
+[[redirects]]
+  from = "/analizador"
+  to = "https://github.com/kunzerafps/kunzera-analizador/raw/main/KUNZERA_Analizador.exe"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/Analizador"
+  to = "https://github.com/kunzerafps/kunzera-analizador/raw/main/KUNZERA_Analizador.exe"
+  status = 302
+  force = true
+
 # SPA fallback: toda ruta desconocida cae a index.html
 [[redirects]]
   from = "/*"
