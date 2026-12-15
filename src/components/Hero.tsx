@@ -125,14 +125,21 @@ export default function Hero() {
             </motion.div>
 
             {/* Cuadro de resultados: bajó abajo de los precios (pedido de Eze) */}
-            <div className="mt-8 max-w-xl">
+            {/* En compu va acá; en celular va después del analizador (abajo) */}
+            <div className="hidden lg:block mt-8 max-w-xl">
               <ProofCard />
             </div>
           </div>
 
           {/* Derecha: publicidad grande del Analizador (Eze: "que llame la
-              atención y que todos quieran bajarlo") */}
+              atención y que todos quieran bajarlo"). En celular queda justo
+              abajo de los precios. */}
           <AnalizadorCard />
+
+          {/* Celular: cuadro de resultados después del analizador */}
+          <div className="lg:hidden">
+            <ProofCard />
+          </div>
         </div>
       </div>
     </section>
