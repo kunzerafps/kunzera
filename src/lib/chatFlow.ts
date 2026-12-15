@@ -107,7 +107,7 @@ const BOT_INFO: Record<string, ChatMessage[]> = {
   ],
   seguro: [
     bot(
-      "Totalmente. Antes de tocar nada se crea un punto de restauración y backup del registro. Todo es reversible y probado en +6000 PCs. ✅",
+      "Totalmente. Antes de tocar nada se crea un punto de restauración y backup del registro. Todo es reversible y probado en +7.000 PCs. ✅",
       {
         chips: [
           { label: "Ver packs", payload: "packs" },

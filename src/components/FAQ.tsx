@@ -5,11 +5,11 @@ import { useState } from "react"
 const faqs = [
   {
     q: "¿Es seguro? ¿Me van a romper la PC?",
-    a: "No. Antes de tocar nada creo un punto de restauración y backup del registro. Uso los mismos tweaks que ya probé en +6000 PCs, todos reversibles.",
+    a: "No. Antes de tocar nada creo un punto de restauración y backup del registro. Uso los mismos tweaks que ya probé en +7.000 PCs, todos reversibles.",
   },
   {
     q: "¿Cuánto dura la sesión?",
-    a: "Platino: unos 15 min. Diamante: unos 30 min. Puede variar un poco según cómo esté tu PC y la conexión.",
+    a: "Platino: unos 10 min. Diamante: unos 20 min. Puede variar un poco según cómo esté tu PC y la conexión.",
   },
   {
     q: "¿Tengo que formatear?",
@@ -21,7 +21,7 @@ const faqs = [
   },
   {
     q: "¿Incluye configurar mi procesador, placa de video, RAM, mouse y teclado?",
-    a: "Sí, los dos packs incluyen todo: procesador, placa de video, RAM, mouse, teclado y cualquier otro periférico que tengas conectado. No hay nada que se cobre aparte.",
+    a: "Sí, todos los planes incluyen todo: procesador, placa de video, RAM, mouse, teclado y cualquier otro periférico que tengas conectado. No hay nada que se cobre aparte.",
   },
   {
     q: "¿Me sirve si tengo una PC vieja?",
@@ -37,7 +37,7 @@ const faqs = [
   },
   {
     q: "¿Funciona en notebooks/laptops gamer?",
-    a: "Sí, funciona igual que en una PC de escritorio.",
+    a: "Sí, funciona, pero no se hace lo mismo que en una PC de escritorio: para notebooks está el plan Notebooks, pensado para ese tipo de equipo.",
   },
   {
     q: "¿Qué días trabajás?",

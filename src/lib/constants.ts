@@ -27,7 +27,7 @@ export const WHATSAPP_FLOAT_MESSAGE = [
   "",
   "» El día del turno te escribo unos minutos antes y arrancamos. Me conecto por AnyDesk, ves todo lo que hago en tu pantalla en vivo, hago un punto de restauración antes de tocar nada y no abro nada personal tuyo. Dura 20 minutos más o menos.",
   "",
-  "» Ya lo hice en *+6000 PCs*. Elegí tu turno en kunzera.com — te espero.",
+  "» Ya lo hice en *+7.000 PCs*. Elegí tu turno en kunzera.com — te espero.",
 ].join("\n")
 
 export const waLink = (message: string) =>

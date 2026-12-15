@@ -40,7 +40,7 @@ export default function Testimonials() {
             Clientes reales
           </div>
           <h2 className="font-display font-black text-4xl md:text-5xl lg:text-6xl mb-4 leading-tight">
-            +6000 PCs <span className="text-gradient-red">optimizadas</span>
+            +7.000 PCs <span className="text-gradient-red">optimizadas</span>
           </h2>
           <p className="text-white/60 text-lg">
             Lo que dicen los que ya probaron el servicio.
