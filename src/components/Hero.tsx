@@ -124,11 +124,15 @@ export default function Hero() {
               </span>
             </motion.div>
 
-            <AnalizadorCard />
+            {/* Cuadro de resultados: bajó abajo de los precios (pedido de Eze) */}
+            <div className="mt-8 max-w-xl">
+              <ProofCard />
+            </div>
           </div>
 
-          {/* Right: FPS proof card */}
-          <ProofCard />
+          {/* Derecha: publicidad grande del Analizador (Eze: "que llame la
+              atención y que todos quieran bajarlo") */}
+          <AnalizadorCard />
         </div>
       </div>
     </section>
@@ -253,38 +257,60 @@ function AnalizadorCard() {
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.6, delay: 0.6 }}
-      className="mt-7 max-w-xl"
+      className=""
     >
-      <div className="relative overflow-hidden rounded-2xl border border-brand-800/80 bg-gradient-to-br from-brand-950/70 to-black/40 p-4 md:px-5 md:py-4 shadow-lg shadow-brand-900/20">
-        <div className="flex items-center gap-4">
-          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-brand-800 bg-brand-950/70">
-            <ScanSearch className="h-5 w-5 text-brand-400" />
-          </span>
-          <div className="min-w-0 flex-1">
-            <p className="text-[15px] md:text-sm font-semibold text-white">¿No sabés si tu PC lo necesita?</p>
-            <p className="text-xs text-white/55">Analizala gratis · solo lee tu PC, no cambia nada · Windows 10/11</p>
-          </div>
-          {/* Compu: descarga directa */}
-          <a
-            href="/analizador"
-            onClick={() => setShowSteps(true)}
-            className="hidden md:inline-flex btn-ghost shrink-0 !px-4 !py-2.5 text-sm"
-            download
-          >
-            <Download className="h-4 w-4" />
-            Analizá tu PC gratis
-          </a>
-        </div>
+      <div className="relative overflow-hidden rounded-3xl border-2 border-brand-600/70 bg-gradient-to-br from-brand-950 via-[#1a0003] to-black p-6 md:p-9 shadow-[0_0_80px_-10px_rgba(239,19,19,0.45)]">
+        {/* brillo de fondo */}
+        <div className="pointer-events-none absolute -top-24 -right-24 h-72 w-72 rounded-full bg-brand-600/25 blur-3xl" />
+        <div className="relative">
+          <div>
+            <span className="inline-flex items-center gap-2 rounded-full bg-brand-600 px-3.5 py-1.5 text-xs font-bold uppercase tracking-wide text-white">
+              <ScanSearch className="h-4 w-4" /> Gratis · Nuevo
+            </span>
+            <h2 className="mt-4 font-display font-black text-3xl md:text-5xl leading-[1.05] text-white">
+              ¿Tu PC está <span className="text-gradient-red">optimizada</span>?
+            </h2>
+            <p className="mt-2 font-display font-bold text-xl md:text-2xl text-white/90">Descubrilo gratis ahora.</p>
+            <p className="mt-4 max-w-lg text-base md:text-lg text-white/70 leading-relaxed">
+              Bajá el <b className="text-white">Analizador KUNZERA</b>: revisa <b className="text-white">411 ajustes</b> de tu PC y
+              te dice cuántos están mal configurados para jugar.
+            </p>
+            <ul className="mt-4 flex flex-wrap gap-2">
+              {["Solo mira, no cambia nada", "Resultado en segundos", "Windows 10 y 11"].map((t) => (
+                <li
+                  key={t}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-sm text-white/75"
+                >
+                  <Check className="h-3.5 w-3.5 text-brand-400" strokeWidth={3} />
+                  {t}
+                </li>
+              ))}
+            </ul>
 
-        {/* Celular: mandar el link a la compu */}
-        <div className="md:hidden mt-3.5">
-          <button onClick={sendToPc} className="btn-ghost w-full justify-center !py-3 text-sm">
-            {copied ? <Check className="h-4 w-4" /> : <Download className="h-4 w-4" />}
-            {copied ? "¡Link copiado! Pegalo en tu compu" : "Analizá tu PC gratis"}
-          </button>
-          <p className="mt-2 text-center text-[11px] text-white/45">
-            (Link de descarga válido solo para PC: <span className="font-mono text-brand-300">kunzera.com/analizador</span>)
-          </p>
+            <ResultPreview />
+
+            {/* Compu: descarga directa */}
+            <a
+              href="/analizador"
+              onClick={() => setShowSteps(true)}
+              className="hidden md:inline-flex btn-primary mt-7 !px-8 !py-4 !text-lg animate-glow"
+              download
+            >
+              <Download className="h-5 w-5" />
+              Analizá tu PC gratis
+            </a>
+
+            {/* Celular: mandar el link a la compu */}
+            <div className="md:hidden mt-6">
+              <button onClick={sendToPc} className="btn-primary w-full justify-center !py-4 !text-base">
+                {copied ? <Check className="h-5 w-5" /> : <Download className="h-5 w-5" />}
+                {copied ? "¡Link copiado! Pegalo en tu compu" : "Analizá tu PC gratis"}
+              </button>
+              <p className="mt-2 text-center text-xs text-white/50">
+                Se usa en la compu: te mandás el link <span className="font-mono text-brand-300">kunzera.com/analizador</span>
+              </p>
+            </div>
+          </div>
         </div>
       </div>
       <AnimatePresence initial={false}>
@@ -334,5 +360,44 @@ function AnalizadorCard() {
         )}
       </AnimatePresence>
     </motion.div>
+  )
+}
+
+// Mini maqueta de la pantalla de resultado del Analizador (marcada como ejemplo:
+// los números no son de nadie, solo muestran qué te devuelve el programa).
+const PREVIEW_PARTS = [
+  { name: "Windows", pct: 38 },
+  { name: "Placa de video", pct: 55 },
+  { name: "Procesador y energía", pct: 30 },
+  { name: "Mouse y teclado", pct: 70 },
+]
+
+function ResultPreview() {
+  return (
+    <div className="mt-6 rounded-2xl border border-white/10 bg-black/50 p-5">
+      <div className="flex items-center justify-between">
+        <span className="text-[11px] font-mono uppercase tracking-widest text-white/40">Ejemplo de resultado</span>
+        <span className="rounded-full bg-brand-600/20 border border-brand-600/50 px-2.5 py-0.5 text-[11px] font-bold text-brand-300">
+          PC SIN OPTIMIZAR
+        </span>
+      </div>
+      <div className="mt-3 flex items-baseline gap-3">
+        <span className="font-display font-black text-5xl text-brand-500 leading-none">187</span>
+        <span className="text-sm text-white/70 leading-snug">ajustes mal configurados para jugar</span>
+      </div>
+      <div className="mt-4 space-y-2.5">
+        {PREVIEW_PARTS.map((p) => (
+          <div key={p.name}>
+            <div className="flex justify-between text-xs text-white/60 mb-1">
+              <span>{p.name}</span>
+              <span className="font-mono">{p.pct}%</span>
+            </div>
+            <div className="h-1.5 rounded-full bg-white/[0.07] overflow-hidden">
+              <div className="h-full rounded-full bg-gradient-to-r from-brand-400 to-brand-700" style={{ width: `${p.pct}%` }} />
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
   )
 }
