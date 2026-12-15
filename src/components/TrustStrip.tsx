@@ -15,7 +15,7 @@ export default function TrustStrip() {
           </span>
           <span className="w-px h-4 bg-white/15" />
           <span>
-            <b className="font-display text-white">+6000</b> PCs optimizadas
+            <b className="font-display text-white">+7.000</b> PCs optimizadas
           </span>
           <span className="w-px h-4 bg-white/15" />
           <span>

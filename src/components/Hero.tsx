@@ -56,7 +56,7 @@ export default function Hero() {
             >
               Optimizo tu PC a fondo, desde WINDOWS hasta BIOS, con más de{" "}
               <b className="text-white">800 ajustes</b>, 100% remoto. Ya lo hice en{" "}
-              <b className="text-brand-400">+6000 PCs</b> y sé exactamente qué mueve la aguja en FPS.
+              <b className="text-brand-400">+7.000 PCs</b> y sé exactamente qué mueve la aguja en FPS.
             </motion.p>
 
             <motion.div
