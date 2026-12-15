@@ -1,4 +1,4 @@
-import { motion } from "framer-motion"
+import { AnimatePresence, motion } from "framer-motion"
 import { ArrowRight, Check, Download, ScanSearch } from "lucide-react"
 import { useEffect, useState } from "react"
 import { openChat } from "../lib/chatBus"
@@ -221,6 +221,9 @@ const ANALIZADOR_URL = "https://kunzera.com/analizador"
 
 function AnalizadorCard() {
   const [copied, setCopied] = useState(false)
+  // La cajita de los 2 avisos (Chrome + SmartScreen) se abre recién al tocar
+  // descargar: la portada queda limpia y los pasos aparecen cuando hacen falta.
+  const [showSteps, setShowSteps] = useState(false)
 
   async function sendToPc() {
     try {
@@ -262,7 +265,12 @@ function AnalizadorCard() {
             <p className="text-xs text-white/55">Analizala gratis · solo lee tu PC, no cambia nada · Windows 10/11</p>
           </div>
           {/* Compu: descarga directa */}
-          <a href="/analizador" className="hidden md:inline-flex btn-ghost shrink-0 !px-4 !py-2.5 text-sm" download>
+          <a
+            href="/analizador"
+            onClick={() => setShowSteps(true)}
+            className="hidden md:inline-flex btn-ghost shrink-0 !px-4 !py-2.5 text-sm"
+            download
+          >
             <Download className="h-4 w-4" />
             Analizá tu PC gratis
           </a>
@@ -279,9 +287,52 @@ function AnalizadorCard() {
           </p>
         </div>
       </div>
-      <p className="hidden md:block mt-2 text-[11px] text-white/35">
-        Si Windows muestra un aviso azul: tocá “Más información” y después “Ejecutar de todas formas”.
-      </p>
+      <AnimatePresence initial={false}>
+        {showSteps && (
+          <motion.div
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: "auto" }}
+            exit={{ opacity: 0, height: 0 }}
+            transition={{ duration: 0.35, ease: "easeOut" }}
+            className="hidden md:block overflow-hidden"
+          >
+            <div className="mt-3 rounded-xl border border-brand-800/70 bg-black/40 p-4">
+              <p className="text-sm font-semibold text-white mb-3">
+                Al abrirlo vas a ver 2 avisos. Es normal: el programa es nuevo.
+              </p>
+              <div className="grid grid-cols-2 gap-4">
+                <div className="flex gap-2.5 text-[13px] text-white/75 leading-snug">
+                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand-600 text-xs font-bold text-white">1</span>
+                  <div>
+                    <b className="text-white">Chrome</b> te pregunta si lo querés descargar → tocá <b className="text-white">Conservar</b>.
+                    <div className="mt-2 rounded-md border border-white/15 bg-[#2b2b2f] px-2.5 py-2 text-[11px] text-white/85">
+                      ¿Querés descargar KUNZERA_Analizador.exe de todos modos?
+                      <span className="mt-1.5 block w-fit rounded bg-[#8ab4f8] px-2 py-0.5 font-semibold text-black">Conservar</span>
+                    </div>
+                  </div>
+                </div>
+                <div className="flex gap-2.5 text-[13px] text-white/75 leading-snug">
+                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand-600 text-xs font-bold text-white">2</span>
+                  <div>
+                    <b className="text-white">Windows</b> muestra un cartel azul → tocá <b className="text-white">Más información</b> y después{" "}
+                    <b className="text-white">Ejecutar de todas formas</b>.
+                    <div className="mt-2 rounded-md bg-[#0063b1] px-2.5 py-2 text-[11px] text-white">
+                      Windows protegió su PC
+                      <u className="mt-1 block w-fit text-[#cfe6ff]">Más información</u>
+                      <span className="mt-1.5 block w-fit whitespace-nowrap bg-white px-2 py-0.5 font-semibold text-black">
+                        Ejecutar de todas formas
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <p className="mt-3 text-xs text-white/45">
+                Solo mira cómo está configurada tu PC. No instala nada y no cambia nada.
+              </p>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </motion.div>
   )
 }
