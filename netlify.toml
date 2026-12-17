@@ -26,6 +26,16 @@
   status = 302
   force = true
 
+# 17/12: descarga de KUNZERA PC (programa de venta). Va a la ULTIMA version publicada en
+# GitHub Releases del repo kunzerafps/kunzera-pc (archivo KUNZERA-PC.zip). Al sacar una
+# version nueva se crea otro release con el mismo nombre de archivo: el link no cambia.
+# El zip puede ser publico: sin codigo de licencia el programa no abre.
+[[redirects]]
+  from = "/descargar-pc"
+  to = "https://github.com/kunzerafps/kunzera-pc/releases/latest/download/KUNZERA-PC.zip"
+  status = 302
+  force = true
+
 # SPA fallback: toda ruta desconocida cae a index.html
 [[redirects]]
   from = "/*"
