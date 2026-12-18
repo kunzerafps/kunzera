@@ -233,11 +233,14 @@ function armadoReviewMessages(draft: OrderDraft): ChatMessage[] {
   ]
 }
 
+// 18/12/2026 (Eze): sin "Pasado ese plazo, el trabajo se vuelve a cobrar"
+// justo antes de pagar — sonaba a advertencia. Los 10 días de soporte siguen
+// a la vista acá, y la frase completa sigue en las preguntas frecuentes.
 function reviewMessages(draft: OrderDraft): ChatMessage[] {
   if (draft.pack === "armado") return armadoReviewMessages(draft)
   return [
     bot(
-      `Revisá tu pedido:\n\n${PACKS[draft.pack!].emoji} *${PACKS[draft.pack!].name}* — ${formatARS(draft.monto || 0)}\n👤 ${draft.nombre}\n📱 ${draft.whatsapp}\n📅 ${formatSlotLabel(draft.turno!)}\n\n📌 El turno se cambia una sola vez, avisando 24 hs antes.\n🛟 Incluye 10 días de soporte desde el día de la optimización. Pasado ese plazo, el trabajo se vuelve a cobrar.\n\n¿Confirmás?`,
+      `Revisá tu pedido:\n\n${PACKS[draft.pack!].emoji} *${PACKS[draft.pack!].name}* — ${formatARS(draft.monto || 0)}\n👤 ${draft.nombre}\n📱 ${draft.whatsapp}\n📅 ${formatSlotLabel(draft.turno!)}\n\n📌 El turno se cambia una sola vez, avisando 24 hs antes.\n🛟 Incluye 10 días de soporte desde el día de la optimización.\n\n¿Confirmás?`,
     ),
   ]
 }
@@ -260,12 +263,23 @@ function submittingMessages(): ChatMessage[] {
   return [bot("Registrando tu reserva… ⏳")]
 }
 
+// Chip que se ofrece al terminar un Armado de PC (ver confirmedMessages y el
+// case "confirmed" del reducer).
+const UPSELL_DIAMANTE = "upsell_diamante"
+
 function confirmedMessages(draft: OrderDraft, _fileUrl: string): ChatMessage[] {
   if (draft.pack === "armado") {
     return [
       bot(
         "¡Listo! 🎉 Recibí tu pedido de *Armado de PC*.\n\nEn 24 a 48 hs te mando por WhatsApp qué comprar según tu presupuesto. La lista se entrega una sola vez, sin ajustes.",
         { variant: "success" },
+      ),
+      // El que pide un armado está por tener una PC nueva: se le ofrece
+      // Diamante para cuando la tenga. Al precio de siempre, sin descuento
+      // (decisión de Eze, 18/12/2026).
+      bot(
+        `💎 Cuando tengas la PC armada, la dejo al máximo con *Diamante* (${formatARS(getArs("diamante"))}).`,
+        { chips: [{ label: "Reservar Diamante", payload: UPSELL_DIAMANTE }] },
       ),
     ]
   }
@@ -804,7 +818,17 @@ export function reduce(ctx: FlowContext, ev: FlowEvent): FlowContext {
       break
 
     case "confirmed":
-      // Terminal; solo acepta RESET
+      // Terminal: solo lo saca RESET… salvo el chip "Reservar Diamante" que se
+      // ofrece al terminar un Armado de PC. Arranca una reserva NUEVA de
+      // Diamante debajo de la confirmación, con borrador vacío: no se reusa
+      // nada del armado, que ya quedó enviado.
+      if (ev.type === "SELECT_CHIP" && ev.payload === UPSELL_DIAMANTE) {
+        const nueva = transition(
+          { ...ctx, draft: {}, error: undefined, stateAnchors: {} },
+          "exploring",
+        )
+        return reduce(nueva, { type: "PICK_PACK", pack: "diamante" })
+      }
       break
   }
 

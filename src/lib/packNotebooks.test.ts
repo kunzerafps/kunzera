@@ -13,7 +13,7 @@ describe("pack Notebooks", () => {
   it("sale $60.000 y por Mercado Pago le quedan al menos $60.000 netos", () => {
     expect(PACKS.notebooks.price).toBe(60000)
     const total = mpTotal(PACKS.notebooks.price)
-    expect(total).toBe(68000)
+    expect(total).toBe(69000) // 68.000 hasta el 18/12/2026 (12% de descuento por transferencia)
     expect(total * (1 - MP_FEE_RATE)).toBeGreaterThanOrEqual(60000)
   })
 

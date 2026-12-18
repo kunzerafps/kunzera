@@ -119,11 +119,15 @@ describe("Armado de PC: chat", () => {
       { type: "SUBMIT_OK", fileUrl: "" },
     ])
     expect(ctx.state).toBe("confirmed")
-    const listo = ctx.messages[ctx.messages.length - 1].text
-    expect(listo).toContain("24 a 48 hs")
-    expect(listo).not.toContain("turno")
-    expect(listo).not.toContain("AnyDesk")
-    expect(listo).not.toContain("soporte")
+    // Después del "¡Listo!" va el ofrecimiento de Diamante (18/12/2026): se
+    // busca el "¡Listo!" por su texto, y se revisan los dos mensajes.
+    const i = ctx.messages.findIndex((m) => m.text.startsWith("¡Listo!"))
+    expect(i).toBeGreaterThan(-1)
+    expect(ctx.messages[i].text).toContain("24 a 48 hs")
+    const finales = ctx.messages.slice(i).map((m) => m.text).join("\n")
+    expect(finales).not.toContain("turno")
+    expect(finales).not.toContain("AnyDesk")
+    expect(finales).not.toContain("soporte")
   })
 
   it("volver de Mercado Pago sin el pedido guardado muestra el '¡Listo!' del armado", () => {

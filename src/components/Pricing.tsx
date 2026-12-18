@@ -7,8 +7,10 @@ import type { Pack } from "../types/order"
 import { useSiteConfig } from "../hooks/useWaMessages"
 import { trackServerBackedEvent } from "../lib/pixel"
 import { firedOnceInSession, markFiredOnceInSession } from "../lib/storage"
+import { mpTotal, TRANSFER_DISCOUNT_PCT } from "../lib/pricing"
 
-// Van primero en cada pack: es lo que más preguntan los clientes.
+// Van primero en cada pack: es lo que más preguntan los clientes. (En Diamante
+// queda adentro de "Todo lo de Platino +".)
 const ACTIVACION = "Activación de Windows incluida"
 // Va resaltado en los cuatro packs: los clientes pedían soporte un mes
 // después del trabajo, así que el plazo tiene que verse antes de pagar.
@@ -17,6 +19,10 @@ const ACTIVACION = "Activación de Windows incluida"
 const SOPORTE = "Soporte por WhatsApp durante 10 días después de la optimización"
 const SECURE_BOOT = "Configuro el Secure Boot, que piden varios anti-cheat para dejarte jugar"
 const FORMATEO = "Instalación de Windows desde cero: tu PC arranca limpia, como recién comprada"
+// Diamante arranca con este renglón y abajo lista SOLO lo que suma: con toda
+// la lista de Platino repetida, lo que hace que valga más quedaba perdido al
+// final (decisión de Eze, 18/12/2026).
+const TODO_PLATINO = "Todo lo de Platino +"
 
 const PLATINO_FEATURES = [
   "Limpio tu PC de archivos y basura que la hacen más lenta",
@@ -42,7 +48,7 @@ const PACK_FEATURES = {
   },
   diamante: {
     headline: "Máximo rendimiento",
-    features: [ACTIVACION, SECURE_BOOT, ...PLATINO_FEATURES, ...DIAMANTE_ONLY_FEATURES],
+    features: [TODO_PLATINO, SECURE_BOOT, ...DIAMANTE_ONLY_FEATURES],
   },
   formateo: {
     headline: "PC como nueva + Máximo rendimiento",
@@ -94,6 +100,28 @@ const TRUST_MINI = [
     desc: "tu PC probablemente rinde muy por debajo de lo que puede dar. Optimizar sale una fracción de una placa nueva.",
   },
 ]
+
+// Los dos precios en la tarjeta (decisión de Eze, 18/12/2026): el grande es el
+// de transferencia, "(12% de descuento)" en todas, y abajo el de Mercado Pago,
+// que antes recién aparecía en el último paso del chat. Salen de lib/pricing,
+// lo mismo que usa el cobro: el precio de MP se arma para que el 12% sea
+// cierto en cada pack, así que nunca se desfasan.
+function MediosDePago({ priceArs }: { priceArs: number }) {
+  return (
+    <div className="mt-2 space-y-0.5 text-sm">
+      <div className="text-white/80">
+        Con transferencia{" "}
+        {/* El espacio va afuera: si no entra, baja entero "(12% de descuento)" */}
+        <span className="font-semibold text-brand-300 whitespace-nowrap">
+          ({TRANSFER_DISCOUNT_PCT}% de descuento)
+        </span>
+      </div>
+      <div className="text-white/60">
+        ${mpTotal(priceArs).toLocaleString("es-AR")} con Mercado Pago
+      </div>
+    </div>
+  )
+}
 
 export default function Pricing() {
   const { prices } = useSiteConfig()
@@ -282,11 +310,9 @@ export default function Pricing() {
                         · USD ${pack.priceUsd.toLocaleString("es-AR")}
                       </span>
                     </div>
+                    <MediosDePago priceArs={pack.priceArs} />
                     <div className="text-white/60 text-sm mt-1">
                       Pago único · Sin mensualidades
-                    </div>
-                    <div className="text-white/60 text-xs font-mono mt-2">
-                      💳 Transferencia · Mercado Pago
                     </div>
                   </div>
 
@@ -296,6 +322,8 @@ export default function Pricing() {
                       // En Diamante + Formateo se resalta el primer ítem: es lo
                       // único que lo diferencia del Diamante.
                       const destacado = pack.tier === "formateo" && idx === 0
+                      // "Todo lo de Platino +" (Diamante): en negrita, sin recuadro.
+                      const resumen = feat === TODO_PLATINO
                       return (
                       <li
                         key={feat}
@@ -316,7 +344,7 @@ export default function Pricing() {
                         </div>
                         <span
                           className={`text-sm leading-relaxed ${
-                            destacado ? "text-white font-semibold" : "text-white/80"
+                            destacado || resumen ? "text-white font-semibold" : "text-white/80"
                           }`}
                         >
                           {feat}
@@ -388,10 +416,8 @@ export default function Pricing() {
                 </span>
                 <span className="text-white/60 text-sm">ARS</span>
               </div>
+              <MediosDePago priceArs={prices.armado.ars} />
               <div className="text-white/60 text-sm mt-1">Pago único · Sin mensualidades</div>
-              <div className="text-white/60 text-xs font-mono mt-2">
-                💳 Transferencia · Mercado Pago
-              </div>
             </div>
 
             <div className="flex flex-col 2xl:flex-1">

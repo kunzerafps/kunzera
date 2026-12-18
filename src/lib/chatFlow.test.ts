@@ -364,7 +364,7 @@ describe("chatFlow reducer — regresiones", () => {
     expect(ctx.draft.turno).toBeUndefined()
   })
 
-  it("confirmed es terminal: solo RESET lo saca", () => {
+  it("confirmed es terminal: solo RESET lo saca (salvo el chip de Diamante del armado)", () => {
     const confirmed = reduce(initialContext(), {
       type: "MP_RETURN",
       status: "success",
@@ -400,5 +400,61 @@ describe("PICK_PACK (botón Reservar <pack> / link /reservar/<pack>)", () => {
     const mid = run([{ type: "OPEN" }, { type: "PICK_PACK", pack: "platino" }])
     const after = reduce(mid, { type: "PICK_PACK", pack: "diamante" })
     expect(after).toBe(mid)
+  })
+})
+
+// ─────── 18/12/2026: antes de pagar, y Armado de PC → Diamante ───────
+describe("antes de pagar y después del armado (18/12/2026)", () => {
+  const armado: OrderDraft = { pack: "armado", monto: 30000, nombre: "Juan", whatsapp: "3511234567" }
+
+  it("'Revisá tu pedido' muestra los 10 días de soporte, sin el 'se vuelve a cobrar'", () => {
+    const ctx = run([
+      { type: "OPEN" },
+      { type: "SELECT_CHIP", payload: "diamante", label: "Quiero Diamante" },
+      { type: "SELECT_CHIP", payload: "reservar", label: "Sí, reservar" },
+      { type: "SET_NAME", value: "Juan Perez" },
+      { type: "SET_WHATSAPP", value: "3511234567" },
+      { type: "SET_EMAIL", value: "juan@gmail.com" },
+      { type: "PICK_SLOT", slotIso: SLOT },
+    ])
+    const review = ctx.messages[ctx.messages.length - 1].text
+    expect(review).toContain("Revisá tu pedido")
+    expect(review).toContain("10 días de soporte")
+    expect(review).toContain("una sola vez")
+    expect(review).not.toContain("se vuelve a cobrar")
+  })
+
+  it("el ¡Listo! del armado ofrece Diamante con un chip (pague con comprobante o con Mercado Pago)", () => {
+    const viaMp = reduce(initialContext(), { type: "MP_RETURN", status: "success", draft: armado })
+    expect(viaMp.state).toBe("confirmed")
+    expect(lastChips(viaMp)).toEqual(["upsell_diamante"])
+    expect(viaMp.messages[viaMp.messages.length - 1].text).toContain("*Diamante*")
+
+    const viaComprobante = reduce(
+      { ...initialContext(), state: "submitting", draft: armado },
+      { type: "SUBMIT_OK", fileUrl: "https://x" },
+    )
+    expect(viaComprobante.state).toBe("confirmed")
+    expect(lastChips(viaComprobante)).toEqual(["upsell_diamante"])
+  })
+
+  it("tocar 'Reservar Diamante' arranca una reserva NUEVA, sin reusar el pedido del armado", () => {
+    const confirmed = reduce(initialContext(), { type: "MP_RETURN", status: "success", draft: armado })
+    const ctx = reduce(confirmed, { type: "SELECT_CHIP", payload: "upsell_diamante", label: "Reservar Diamante" })
+    expect(ctx.state).toBe("askName")
+    expect(ctx.draft.pack).toBe("diamante")
+    expect(ctx.draft.monto).toBe(70000)
+    expect(ctx.draft.nombre).toBeUndefined()
+    // la confirmación del armado sigue arriba, en el historial
+    expect(ctx.messages.some((m) => m.text.includes("Recibí tu pedido de *Armado de PC*"))).toBe(true)
+  })
+
+  it("una optimización confirmada no ofrece nada: el ofrecimiento es solo del armado", () => {
+    const confirmed = reduce(initialContext(), {
+      type: "MP_RETURN",
+      status: "success",
+      draft: { pack: "platino", monto: 50000, nombre: "Juan", whatsapp: "3511234567", turno: SLOT },
+    })
+    expect(lastChips(confirmed)).toEqual([])
   })
 })
