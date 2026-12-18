@@ -7,6 +7,7 @@ type Props = {
   placeholder: string
   type?: "text" | "tel" | "email"
   autoComplete?: string
+  autoCapitalize?: "none" | "words" | "sentences"
   initialValue?: string
   onSubmit: (value: string) => string | null
   // Si viene, el campo es opcional: se dibuja un botón para seguir sin
@@ -22,6 +23,7 @@ export default function FormField({
   placeholder,
   type = "text",
   autoComplete,
+  autoCapitalize,
   initialValue = "",
   onSubmit,
   skipLabel,
@@ -52,6 +54,8 @@ export default function FormField({
           autoFocus
           type={type}
           autoComplete={autoComplete}
+          autoCapitalize={autoCapitalize}
+          enterKeyHint="next"
           value={value}
           onChange={(e) => {
             setValue(e.target.value)
@@ -59,7 +63,7 @@ export default function FormField({
           }}
           onBlur={() => setTouched(true)}
           placeholder={placeholder}
-          className={`flex-1 bg-white/5 border focus:bg-white/10 outline-none rounded-xl px-4 py-3 text-sm text-white placeholder:text-white/30 transition ${
+          className={`flex-1 bg-white/5 border focus:bg-white/10 outline-none rounded-xl px-4 py-3 text-base sm:text-sm text-white placeholder:text-white/30 transition ${
             error ? "border-red-500/70" : "border-white/10 focus:border-brand-500/60"
           }`}
         />

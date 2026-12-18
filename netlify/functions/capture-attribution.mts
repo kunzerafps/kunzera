@@ -36,6 +36,8 @@ type Body = {
   utm_source?: string
   utm_medium?: string
   utm_campaign?: string
+  utm_content?: string
+  utm_term?: string
 }
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
@@ -96,6 +98,8 @@ export default async (req: Request, ctx: Context): Promise<Response> => {
       utmSource: cleanUtm(body.utm_source),
       utmMedium: cleanUtm(body.utm_medium),
       utmCampaign: cleanUtm(body.utm_campaign),
+      utmContent: cleanUtm(body.utm_content),
+      utmTerm: cleanUtm(body.utm_term),
       // Gratis: Netlify ya resuelve esto en el edge a partir de la IP, no es
       // un dato que se le pida al cliente. Mejora el match quality de Meta
       // sin sumar fricción al checkout.

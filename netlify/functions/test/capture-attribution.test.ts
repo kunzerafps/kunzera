@@ -90,6 +90,24 @@ describe("capture-attribution", () => {
     expect(data?.utmCampaign).toBe("verano_promo")
   })
 
+  it("guarda utm_content (anuncio) y utm_term (conjunto)", async () => {
+    const ctx = { ip: "201.201.201.201" } as any
+    await captureHandler(
+      req({
+        idempotencyKey: "attr-key-utm-ad",
+        utm_source: "meta",
+        utm_campaign: "VENTAS",
+        utm_content: "NOTEBOOKS_reel-1",
+        utm_term: "amplio",
+      }),
+      ctx,
+    )
+
+    const data = await getAttribution("attr-key-utm-ad")
+    expect(data?.utmContent).toBe("NOTEBOOKS_reel-1")
+    expect(data?.utmTerm).toBe("amplio")
+  })
+
   it("no guarda campos utm cuando el cliente no manda ninguno (visita directa)", async () => {
     const ctx = { ip: "201.201.201.201" } as any
     await captureHandler(req({ idempotencyKey: "attr-key-no-utm" }), ctx)

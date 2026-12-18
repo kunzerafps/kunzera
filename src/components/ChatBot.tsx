@@ -1,17 +1,18 @@
 import { AnimatePresence, motion } from "framer-motion"
 import { Bot, X } from "lucide-react"
-import { useEffect, useRef, useState } from "react"
+import { useCallback, useEffect, useRef, useState } from "react"
 import ChatContainer from "./chatbot/ChatContainer"
 import ChatWindow from "./chatbot/ChatWindow"
 import { useChatFlow } from "../hooks/useChatFlow"
 import { useOrderSubmit } from "../hooks/useOrderSubmit"
 import { isExpanded } from "../lib/chatFlow"
+import type { FlowEvent } from "../types/order"
 import { emitChatProgress, listenOpenChat, type OpenChatDetail } from "../lib/chatBus"
 import { PACKS } from "../lib/packs"
 import { trackServerBackedEvent } from "../lib/pixel"
 import { trackContactOnce } from "../lib/contactEvent"
 import { packEventParams } from "../lib/prices"
-import { addToCartFiredForPack, markAddToCartFiredForPack } from "../lib/storage"
+import { addToCartFiredForPack, markAddToCartFiredForPack, mpStartedFor } from "../lib/storage"
 
 export default function ChatBot() {
   const flow = useChatFlow()
@@ -24,6 +25,18 @@ export default function ChatBot() {
   // contarlo sin interacción real infla el evento en todo el tráfico pago y
   // Meta deja de poder distinguir quién se enganchó de verdad.
   const autoOpened = useRef(false)
+  // ¿La persona ya tocó o escribió algo adentro del chat? Todo lo que pasa
+  // por ChatWindow (chips, formularios, texto) es una acción suya; lo único
+  // que se despacha "solo" es la intención del link (/reservar/<pack>) y el
+  // retomar automático del pedido. Ver el AddToCart de abajo.
+  const [interacted, setInteracted] = useState(false)
+  const userDispatch = useCallback(
+    (ev: FlowEvent) => {
+      setInteracted(true)
+      flow.dispatch(ev)
+    },
+    [flow.dispatch],
+  )
 
   useEffect(() => {
     if (flow.open) setUnread(0)
@@ -52,13 +65,21 @@ export default function ChatBot() {
   // sessionStorage y guarda QUÉ pack se mandó: si la persona compara los dos
   // y cambia, sale de nuevo con el pack y el precio correctos (antes quedaba
   // pegado al primero).
+  //
+  // Si el chat se abrió SOLO (link /reservar/<pack> de un anuncio, o el
+  // pedido guardado que se reabre al volver del banco), el pack ya viene
+  // elegido sin que la persona haya hecho nada. Ahí se espera a su primera
+  // acción real (escribir el nombre, tocar un botón): si no, cada clic del
+  // anuncio contaba como "agregó al carrito" y Meta aprendía de gente que
+  // solo entró. Mismo criterio que el Contact de abajo.
   useEffect(() => {
     const pack = flow.ctx.draft.pack
     if (!pack) return
+    if (autoOpened.current && !interacted) return
     if (addToCartFiredForPack() === pack) return
     markAddToCartFiredForPack(pack)
     trackServerBackedEvent("AddToCart", undefined, packEventParams(pack))
-  }, [flow.ctx.draft.pack])
+  }, [flow.ctx.draft.pack, interacted])
 
   // Contact: señal de "abrió el chat de reserva", sin importar si entró por
   // el botón "Reservar" (Navbar/Hero/Pricing/CTA, vía chatBus) o tocando
@@ -81,12 +102,38 @@ export default function ChatBot() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [flow.open])
 
+  // Volvió de transferir desde la app del banco: si el pedido guardado quedó
+  // en la pantalla de pago o en "subir comprobante", se abre solo ahí. Antes
+  // el aviso "Tenés un pedido sin terminar" aparecía únicamente si la persona
+  // abría el chat por su cuenta, y muchos no volvían a tocar "Ya pagué".
+  // Cuenta como apertura automática: NO manda Contact.
+  // No se reabre si ese pedido ya fue a Mercado Pago (podría pagar dos veces)
+  // ni cuando se está volviendo del checkout de MP (?mp=, lo maneja useChatFlow).
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).has("mp")) return
+    const r = flow.resumable
+    if (!r || (r.state !== "payment" && r.state !== "uploadProof")) return
+    if (r.draft.idempotencyKey && mpStartedFor() === r.draft.idempotencyKey) return
+    // Una sola vez por visita: si lo cierra, no se le vuelve a abrir en cada recarga.
+    try {
+      if (sessionStorage.getItem("kz_autoresume_done")) return
+      sessionStorage.setItem("kz_autoresume_done", "1")
+    } catch {
+      // sessionStorage no disponible: igual se abre
+    }
+    autoOpened.current = true
+    flow.resumeDraft()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
   // Escucha eventos externos ("Reservar" desde Navbar/Hero/Pricing/CTA, y los
   // deep-links de anuncios vía deeplink.ts)
   useEffect(() => {
     const off = listenOpenChat((detail) => {
       pendingIntent.current = detail
       if (detail.auto) autoOpened.current = true
+      // Tocar un botón "Reservar" de la web es una acción real de la persona.
+      else setInteracted(true)
       flow.setOpen(true)
     })
     return off
@@ -100,12 +147,9 @@ export default function ChatBot() {
     pendingIntent.current = null
     const timer = setTimeout(() => {
       if (intent.pack) {
-        const packInfo = PACKS[intent.pack]
-        flow.dispatch({
-          type: "SELECT_CHIP",
-          payload: intent.pack,
-          label: `Quiero ${packInfo.name}`,
-        })
+        // Va directo al nombre (sin el "¿Querés reservar tu turno ahora?"):
+        // la persona ya tocó "Reservar <pack>". Ver PICK_PACK en chatFlow.ts.
+        flow.dispatch({ type: "PICK_PACK", pack: intent.pack })
       } else if (intent.startReservation) {
         flow.dispatch({ type: "SELECT_CHIP", payload: "reservar", label: "Reservar turno" })
       }
@@ -212,7 +256,7 @@ export default function ChatBot() {
       >
         <ChatWindow
           ctx={flow.ctx}
-          dispatch={flow.dispatch}
+          dispatch={userDispatch}
           typing={flow.typing}
           onClose={handleClose}
           onToggleExpand={handleToggleExpand}

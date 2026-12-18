@@ -6,7 +6,7 @@ import { BINANCE_EMAIL, MP_ALIAS, MP_ALIAS_TITULAR } from "../../lib/constants"
 import { formatARS } from "../../lib/formatters"
 import { useSiteConfig } from "../../hooks/useWaMessages"
 import { randomId } from "../../lib/crypto"
-import { saveDraft } from "../../lib/storage"
+import { markMpStarted, saveDraft } from "../../lib/storage"
 import { prepararArmado } from "../../lib/armado"
 import { mpTotal } from "../../lib/pricing"
 import { trackServerBackedEvent } from "../../lib/pixel"
@@ -40,8 +40,8 @@ const METHODS: {
   label: string
   icon: typeof CreditCard
 }[] = [
-  { id: "transferencia", label: "Transferencia", icon: CreditCard },
-  { id: "mercadopago", label: "Mercado Pago", icon: Landmark },
+  { id: "transferencia", label: "Transferencia", icon: Landmark },
+  { id: "mercadopago", label: "Mercado Pago", icon: CreditCard },
 ]
 
 const ALIAS_METHODS: Record<
@@ -67,6 +67,7 @@ export default function PaymentStep({ draft, onPaid, onBack, onKeyReady }: Props
   const { prices } = useSiteConfig()
   const [method, setMethod] = useState<Method>("transferencia")
   const [copied, setCopied] = useState(false)
+  const [amountCopied, setAmountCopied] = useState(false)
   // Qué método se etiqueta al facturar no debería depender de en qué tab
   // haya quedado parado el cliente al tocar "Ya pagué" (switchMethod deja
   // cambiar de tab en cualquier momento, incluso después de pagar) — eso
@@ -175,28 +176,36 @@ export default function PaymentStep({ draft, onPaid, onBack, onKeyReady }: Props
       ? formatARS(mpTotalArs)
       : formatARS(ars)
 
-  const copyValue = async () => {
-    if (!active) return
-    setPaidWithMethod(method as "transferencia" | "binance")
+  const copyText = async (text: string, onDone: (v: boolean) => void) => {
     try {
-      await navigator.clipboard.writeText(active.value)
-      setCopied(true)
-      setTimeout(() => setCopied(false), 2000)
+      await navigator.clipboard.writeText(text)
+      onDone(true)
+      setTimeout(() => onDone(false), 2000)
     } catch {
       const el = document.createElement("textarea")
-      el.value = active.value
+      el.value = text
       document.body.appendChild(el)
       el.select()
       try {
         document.execCommand("copy")
-        setCopied(true)
-        setTimeout(() => setCopied(false), 2000)
+        onDone(true)
+        setTimeout(() => onDone(false), 2000)
       } catch {
         /* noop */
       }
       document.body.removeChild(el)
     }
   }
+
+  const copyValue = async () => {
+    if (!active) return
+    setPaidWithMethod(method as "transferencia" | "binance")
+    await copyText(active.value, setCopied)
+  }
+
+  // El monto va solo con números (sin "$" ni puntos): es lo que aceptan las
+  // apps de banco al pegarlo en el campo del importe.
+  const copyAmount = () => copyText(String(ars), setAmountCopied)
 
   const switchMethod = (next: Method) => {
     if (next === method) return
@@ -255,6 +264,7 @@ export default function PaymentStep({ draft, onPaid, onBack, onKeyReady }: Props
     const listo = prepararArmado(draft)
     const draftWithKey = { ...listo, idempotencyKey }
     saveDraft(draftWithKey, "payment")
+    markMpStarted(idempotencyKey)
 
     const controller = new AbortController()
     const timer = setTimeout(() => controller.abort(), 15000)
@@ -306,13 +316,13 @@ export default function PaymentStep({ draft, onPaid, onBack, onKeyReady }: Props
             <button
               key={m.id}
               onClick={() => switchMethod(m.id)}
-              className={`flex-1 flex items-center justify-center gap-1.5 px-2 py-2 rounded-lg text-[11px] font-semibold transition ${
+              className={`flex-1 flex items-center justify-center gap-1.5 px-2 py-3 rounded-lg text-sm font-semibold transition ${
                 isActive
                   ? "bg-gradient-to-br from-brand-600 to-brand-800 text-white shadow-glow-red"
                   : "text-white/60 hover:text-white hover:bg-white/5"
               }`}
             >
-              <MIcon className="w-3.5 h-3.5" />
+              <MIcon className="w-4 h-4" />
               {m.label}
             </button>
           )
@@ -331,9 +341,25 @@ export default function PaymentStep({ draft, onPaid, onBack, onKeyReady }: Props
           {displayAmount}
         </div>
         {method === "transferencia" && (
-          <div className="text-[11px] text-green-400 mt-1 font-semibold">
-            Ahorrás {formatARS(descuento)} pagando por transferencia
-          </div>
+          <>
+            <div className="text-[11px] text-green-400 mt-1 font-semibold">
+              Ahorrás {formatARS(descuento)} pagando por transferencia
+            </div>
+            <button
+              onClick={copyAmount}
+              className="mt-2 inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-xs text-brand-300 font-mono uppercase transition"
+            >
+              {amountCopied ? (
+                <>
+                  <Check className="w-3.5 h-3.5" /> Monto copiado
+                </>
+              ) : (
+                <>
+                  <Copy className="w-3.5 h-3.5" /> Copiar monto
+                </>
+              )}
+            </button>
+          </>
         )}
         {method === "binance" && (
           <div className="text-[11px] text-green-400 mt-1 font-semibold">
@@ -386,7 +412,23 @@ export default function PaymentStep({ draft, onPaid, onBack, onKeyReady }: Props
             </div>
           </button>
 
-          <p className="mt-3 text-xs text-white/50 leading-relaxed">{active!.helper}</p>
+          {method === "transferencia" ? (
+            // Pasos numerados: el cliente se va a la app del banco y muchas
+            // veces no volvía a tocar "Ya pagué" (nadie le decía que tenía que
+            // volver). Medido 15-28/9: 29 de 189 checkouts nunca lo tocaron.
+            <ol className="mt-3 space-y-1.5 text-xs text-white/70 leading-relaxed list-none">
+              <li><b className="text-white">1.</b> Copiá el alias y el monto.</li>
+              <li><b className="text-white">2.</b> Transferí desde la app de Mercado Pago o de tu banco.</li>
+              <li><b className="text-white">3.</b> Sacá captura del comprobante.</li>
+              <li>
+                <b className="text-white">4.</b> Volvé acá y tocá{" "}
+                <b className="text-green-400">Ya pagué</b> para subirlo. Si se te cierra la página,
+                entrá de nuevo a kunzera.com: tu pedido queda guardado.
+              </li>
+            </ol>
+          ) : (
+            <p className="mt-3 text-xs text-white/50 leading-relaxed">{active!.helper}</p>
+          )}
         </>
       )}
 

@@ -86,7 +86,7 @@ export default function SlotPicker({ slots, loading, error, onPick, onRefresh }:
       </div>
 
       <div>
-        <div className="flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-widest text-white/40 mb-1.5">
+        <div className="flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-widest text-white/60 mb-1.5">
           <Clock className="w-3 h-3" />
           {formatDayLabel(selectedKey)} · {selectedSlots.length} hueco{selectedSlots.length !== 1 ? "s" : ""}
         </div>
@@ -146,13 +146,13 @@ function DayPill({
           : "bg-brand-950/80 border-brand-700/50 text-brand-200 hover:border-brand-500 hover:bg-brand-900"
       }`}
     >
-      <span className="text-[10px] font-mono uppercase tracking-wider opacity-80">
+      <span className="text-[11px] font-mono uppercase tracking-wider opacity-80">
         {cap}
       </span>
       <span className="text-base font-display font-bold leading-tight">{day}</span>
       <span
-        className={`text-[9px] font-mono mt-0.5 ${
-          active ? "text-white/80" : "text-brand-300/60"
+        className={`text-[11px] font-mono mt-0.5 ${
+          active ? "text-white/80" : "text-brand-300/80"
         }`}
       >
         {count}

@@ -5,7 +5,6 @@ import GamesStrip from './components/GamesStrip'
 import About from './components/About'
 import Results from './components/Results'
 import HowItWorks from './components/HowItWorks'
-import Testimonials from './components/Testimonials'
 import InstagramComments from './components/InstagramComments'
 import Pricing from './components/Pricing'
 import FAQ from './components/FAQ'
@@ -49,7 +48,6 @@ function App() {
         <About />
         <Results />
         <HowItWorks />
-        <Testimonials />
         <InstagramComments />
         <FAQ />
         <CTA />

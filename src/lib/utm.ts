@@ -5,6 +5,10 @@ export type UtmData = {
   utm_source?: string
   utm_medium?: string
   utm_campaign?: string
+  // Anuncio y conjunto de anuncios. En Meta se llenan solos con
+  // utm_content={{ad.name}} y utm_term={{adset.name}} en "Parámetros de URL".
+  utm_content?: string
+  utm_term?: string
 }
 
 function clean(value: string | null): string | undefined {
@@ -27,6 +31,8 @@ export function captureUtm(): void {
       utm_source,
       utm_medium: clean(params.get("utm_medium")),
       utm_campaign: clean(params.get("utm_campaign")),
+      utm_content: clean(params.get("utm_content")),
+      utm_term: clean(params.get("utm_term")),
     }
     sessionStorage.setItem(STORAGE_KEY, JSON.stringify(data))
   } catch {

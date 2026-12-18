@@ -326,7 +326,13 @@ function ComprobanteRow({ order }: { order: Order }) {
   return <span className="text-xs text-white/70">{comprobante}</span>
 }
 
-type UtmInfo = { utmSource?: string; utmMedium?: string; utmCampaign?: string }
+type UtmInfo = {
+  utmSource?: string
+  utmMedium?: string
+  utmCampaign?: string
+  utmContent?: string
+  utmTerm?: string
+}
 
 // Muestra de qué campaña vino esta reserva, si el link que usó traía
 // utm_source (ver src/lib/utm.ts + capture-attribution.mts). No todo pedido
@@ -368,7 +374,15 @@ function OrigenSection({ order }: { order: Order }) {
       {loading ? (
         <span className="text-xs text-white/40">Consultando…</span>
       ) : parts.length > 0 ? (
-        <span className="text-sm text-white/90">{parts.join(" · ")}</span>
+        <div className="flex flex-col gap-0.5">
+          <span className="text-sm text-white/90">{parts.join(" · ")}</span>
+          {utm?.utmTerm && (
+            <span className="text-xs text-white/60">Conjunto: {utm.utmTerm}</span>
+          )}
+          {utm?.utmContent && (
+            <span className="text-xs text-white/60">Anuncio: {utm.utmContent}</span>
+          )}
+        </div>
       ) : (
         <span className="text-xs text-white/40">Directo / sin campaña</span>
       )}

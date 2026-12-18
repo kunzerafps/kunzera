@@ -96,7 +96,7 @@ const BOT_INFO: Record<string, ChatMessage[]> = {
   ],
   como: [
     bot(
-      "El proceso es 100% remoto:\n\n1️⃣ Reservás tu turno acá\n2️⃣ Pagás por Mercado Pago\n3️⃣ Me conecto por Anydesk a tu PC\n4️⃣ Aplico +30 tweaks y testeamos\n\nNecesitás: Anydesk + Discord o WhatsApp.",
+      "El proceso es 100% remoto:\n\n1️⃣ Reservás tu turno acá\n2️⃣ Pagás por transferencia o Mercado Pago\n3️⃣ Me conecto por Anydesk a tu PC\n4️⃣ Aplico los ajustes de tu pack y testeamos\n\nNecesitás: Anydesk + Discord o WhatsApp.",
       {
         chips: [
           { label: "Reservar ahora", payload: "reservar" },
@@ -486,6 +486,26 @@ export function reduce(ctx: FlowContext, ev: FlowEvent): FlowContext {
   switch (ctx.state) {
     case "greeting":
     case "exploring":
+      // "Reservar <pack>" desde la web (precios, links /reservar/<pack>): la
+      // persona ya eligió y ya dijo que quiere reservar, así que se saltea el
+      // "¿Querés reservar tu turno ahora?" y va directo al nombre. Armado
+      // mantiene su pregunta porque explica que no hay turno ni sesión remota.
+      if (ev.type === "PICK_PACK" && isPack(ev.pack)) {
+        const pack = ev.pack
+        const label = `Quiero ${PACKS[pack].name}`
+        if (pack === "armado") {
+          return reduce(ctx, { type: "SELECT_CHIP", payload: pack, label })
+        }
+        const p = PACKS[pack]
+        const withUser = pushUser(ctx, label)
+        const withBot = pushMessages(withUser, [
+          bot(`${p.emoji} Elegiste el pack *${p.name}* (${formatARS(getArs(pack))}).`),
+        ])
+        return startReservation({
+          ...withBot,
+          draft: { ...ctx.draft, pack, monto: getArs(pack) },
+        })
+      }
       if (ev.type === "SELECT_CHIP") {
         const { payload, label } = ev
         if (isPack(payload)) {

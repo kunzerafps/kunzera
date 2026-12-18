@@ -91,14 +91,14 @@ function MessageBubbleImpl({ message, onChip, onContactLink }: Props) {
         </div>
 
         {message.chips && (
-          <div className="mt-2 flex flex-wrap gap-1.5">
+          <div className="mt-2 flex flex-wrap gap-2">
             {message.chips.map((c) => (
               <motion.button
                 key={c.payload + c.label}
                 whileHover={{ scale: 1.04 }}
                 whileTap={{ scale: 0.97 }}
                 onClick={() => onChip(c.payload, c.label)}
-                className="px-3 py-1.5 text-xs rounded-full bg-brand-950/80 border border-brand-700/50 hover:border-brand-500 hover:bg-brand-900 text-brand-200 transition"
+                className="min-h-[44px] px-4 py-2.5 text-sm rounded-full bg-brand-950/80 border border-brand-700/50 hover:border-brand-500 hover:bg-brand-900 text-brand-200 transition"
               >
                 {c.label}
               </motion.button>

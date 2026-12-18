@@ -376,3 +376,29 @@ describe("chatFlow reducer — regresiones", () => {
     expect(reset.state).toBe("greeting")
   })
 })
+
+// ─────── "Reservar <pack>" desde la web va directo al nombre ───────
+describe("PICK_PACK (botón Reservar <pack> / link /reservar/<pack>)", () => {
+  it("salta el '¿Querés reservar tu turno ahora?' y pide el nombre", () => {
+    const ctx = run([{ type: "OPEN" }, { type: "PICK_PACK", pack: "diamante" }])
+    expect(ctx.state).toBe("askName")
+    expect(ctx.draft.pack).toBe("diamante")
+    expect(typeof ctx.draft.monto).toBe("number")
+    const texts = ctx.messages.map((m) => m.text).join("\n")
+    expect(texts).not.toContain("¿Querés reservar tu turno ahora?")
+    expect(texts).toContain("Quiero Diamante")
+    expect(texts).toContain("nombre y apellido")
+  })
+
+  it("Armado mantiene su pregunta (explica que no hay turno)", () => {
+    const ctx = run([{ type: "OPEN" }, { type: "PICK_PACK", pack: "armado" }])
+    expect(ctx.state).toBe("planPicked")
+    expect(ctx.draft.pack).toBe("armado")
+  })
+
+  it("fuera de greeting/exploring no hace nada", () => {
+    const mid = run([{ type: "OPEN" }, { type: "PICK_PACK", pack: "platino" }])
+    const after = reduce(mid, { type: "PICK_PACK", pack: "diamante" })
+    expect(after).toBe(mid)
+  })
+})

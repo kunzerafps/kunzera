@@ -1,6 +1,6 @@
 import { useMemo } from "react"
 import { Zap } from "lucide-react"
-import { SiWhatsapp, SiDiscord, SiInstagram, SiTiktok } from "react-icons/si"
+import { SiWhatsapp, SiDiscord, SiInstagram } from "react-icons/si"
 import { waLink, WHATSAPP_MESSAGE_GENERAL } from "../lib/constants"
 import { withAdReturnLink } from "../lib/deeplink"
 import { trackContactOnce } from "../lib/contactEvent"
@@ -57,8 +57,8 @@ export default function Footer() {
                 </a>
               </li>
               <li>
-                <a href="#features" className="hover:text-brand-400 transition">
-                  Tweaks
+                <a href="#pricing" className="hover:text-brand-400 transition">
+                  Armado de PC
                 </a>
               </li>
               <li>
@@ -101,13 +101,6 @@ export default function Footer() {
                 aria-label="Instagram"
               >
                 <SiInstagram className="w-4 h-4" />
-              </a>
-              <a
-                href="#"
-                className="w-10 h-10 rounded-lg bg-white/5 hover:bg-brand-500/20 border border-white/10 hover:border-brand-500/60 flex items-center justify-center transition"
-                aria-label="TikTok"
-              >
-                <SiTiktok className="w-4 h-4" />
               </a>
             </div>
             <p className="text-xs text-white/40 font-mono">

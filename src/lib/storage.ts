@@ -244,3 +244,25 @@ export function markSubmitted(): void {
     // noop
   }
 }
+
+// Marca de "este pedido ya fue al checkout de Mercado Pago". Sirve para NO
+// reabrir solo la pantalla de pago al volver a la web: si pagó con MP y
+// entra de nuevo sin el ?mp= de regreso, mostrarle "pagá" de nuevo podría
+// terminar en un pago duplicado. Guarda la clave del pedido, no un sí/no.
+const MP_STARTED_KEY = "kz_mp_started"
+
+export function markMpStarted(idempotencyKey: string): void {
+  try {
+    localStorage.setItem(MP_STARTED_KEY, idempotencyKey)
+  } catch {
+    // modo privado — sin marca, simplemente no se reabre solo
+  }
+}
+
+export function mpStartedFor(): string | null {
+  try {
+    return localStorage.getItem(MP_STARTED_KEY)
+  } catch {
+    return null
+  }
+}

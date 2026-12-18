@@ -50,6 +50,7 @@ export default function FlowRenderer({ ctx, dispatch, onSubmit }: Props) {
           label="Nombre y apellido"
           placeholder="Juan Pérez"
           autoComplete="name"
+          autoCapitalize="words"
           initialValue={ctx.draft.nombre || ""}
           onSubmit={(v) => {
             const err = validateName(v)
@@ -98,6 +99,7 @@ export default function FlowRenderer({ ctx, dispatch, onSubmit }: Props) {
           placeholder="juan@gmail.com"
           type="email"
           autoComplete="email"
+          autoCapitalize="none"
           initialValue={ctx.draft.email || ""}
           onSubmit={(v) => {
             const err = validateEmail(v)

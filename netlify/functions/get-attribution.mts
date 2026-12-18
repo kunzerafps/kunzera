@@ -47,6 +47,8 @@ export default async (req: Request, ctx: Context): Promise<Response> => {
     utmSource: attribution?.utmSource,
     utmMedium: attribution?.utmMedium,
     utmCampaign: attribution?.utmCampaign,
+    utmContent: attribution?.utmContent,
+    utmTerm: attribution?.utmTerm,
   })
 }
 

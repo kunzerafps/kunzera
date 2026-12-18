@@ -48,23 +48,16 @@ export default function Hero() {
               </span>
             </h1>
 
-            <motion.p
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.3 }}
-              className="text-white/70 text-lg md:text-xl max-w-xl mb-6 leading-relaxed"
-            >
+            {/* Bajada, chips y botones SIN animación de entrada (igual que el
+                h1): antes arrancaban invisibles y el botón "Reservar turno"
+                recién se veía completo ~1 s después de cargar. */}
+            <p className="text-white/70 text-lg md:text-xl max-w-xl mb-6 leading-relaxed">
               Optimizo tu PC a fondo, desde WINDOWS hasta BIOS, con más de{" "}
               <b className="text-white">800 ajustes</b>, 100% remoto. Ya lo hice en{" "}
               <b className="text-brand-400">+7.000 PCs</b> y sé exactamente qué mueve la aguja en FPS.
-            </motion.p>
+            </p>
 
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.4 }}
-              className="flex flex-wrap gap-2.5 mb-8"
-            >
+            <div className="flex flex-wrap gap-2.5 mb-8">
               {BENEFIT_TAGS.map((tag) => (
                 <span
                   key={tag}
@@ -74,14 +67,9 @@ export default function Hero() {
                   {tag}
                 </span>
               ))}
-            </motion.div>
+            </div>
 
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.5 }}
-              className="flex flex-col items-start gap-3 mb-2"
-            >
+            <div className="flex flex-col items-start gap-3 mb-2">
               <div className="flex flex-wrap gap-4">
                 <a href="#pricing" className="btn-ghost">
                   Ver packs
@@ -122,7 +110,7 @@ export default function Hero() {
               <span className="text-xs font-mono text-white/40 flex items-center gap-1.5">
                 ★ Sin letra chica, te lo explico yo mismo · Punto de restauración incluido
               </span>
-            </motion.div>
+            </div>
 
             {/* Cuadro de resultados: bajó abajo de los precios (pedido de Eze) */}
             {/* En compu va acá; en celular va después del analizador (abajo) */}
@@ -181,13 +169,12 @@ function ProofCard() {
       transition={{ duration: 0.8, delay: 0.3 }}
       className="relative rounded-[22px] p-7 border border-white/10 bg-gradient-to-br from-[#141416] to-black shadow-2xl shadow-black/50"
     >
+      {/* Sin "En vivo" ni "promedio real": el número es fijo y Meta castiga
+          los datos que parecen en tiempo real o garantizados sin serlo (la
+          cuenta ya tuvo una restricción y un anuncio rechazado por "engañoso"). */}
       <div className="flex items-center justify-between mb-5">
         <span className="text-[11px] font-mono uppercase tracking-widest text-white/40">
-          Resultado promedio · clientes reales
-        </span>
-        <span className="flex items-center gap-1.5 text-[11px] font-mono text-brand-400">
-          <span className="w-1.5 h-1.5 rounded-full bg-brand-500 animate-pulse" />
-          En vivo
+          Ejemplo de resultado
         </span>
       </div>
 
@@ -219,7 +206,7 @@ function ProofCard() {
       </div>
 
       <div className="pt-4 border-t border-white/10 text-sm text-white/60 leading-relaxed">
-        Mejora de rendimiento: <b className="text-brand-400">+87%</b> — promedio real de clientes optimizados.
+        El resultado depende de cada PC.
       </div>
     </motion.div>
   )

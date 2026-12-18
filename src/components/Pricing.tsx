@@ -277,15 +277,15 @@ export default function Pricing() {
                       <span className="font-display font-black text-5xl md:text-6xl lg:text-5xl 2xl:text-4xl text-white">
                         ${pack.priceArs.toLocaleString("es-AR")}
                       </span>
-                      <span className="text-white/40 text-sm">ARS</span>
-                      <span className="text-white/30 text-sm font-mono">
+                      <span className="text-white/60 text-sm">ARS</span>
+                      <span className="text-white/50 text-sm font-mono">
                         · USD ${pack.priceUsd.toLocaleString("es-AR")}
                       </span>
                     </div>
-                    <div className="text-white/40 text-sm mt-1">
+                    <div className="text-white/60 text-sm mt-1">
                       Pago único · Sin mensualidades
                     </div>
-                    <div className="text-white/40 text-xs font-mono mt-2">
+                    <div className="text-white/60 text-xs font-mono mt-2">
                       💳 Transferencia · Mercado Pago
                     </div>
                   </div>
@@ -386,10 +386,10 @@ export default function Pricing() {
                 <span className="font-display font-black text-5xl md:text-6xl lg:text-5xl 2xl:text-4xl text-white">
                   ${prices.armado.ars.toLocaleString("es-AR")}
                 </span>
-                <span className="text-white/40 text-sm">ARS</span>
+                <span className="text-white/60 text-sm">ARS</span>
               </div>
-              <div className="text-white/40 text-sm mt-1">Pago único · Sin mensualidades</div>
-              <div className="text-white/40 text-xs font-mono mt-2">
+              <div className="text-white/60 text-sm mt-1">Pago único · Sin mensualidades</div>
+              <div className="text-white/60 text-xs font-mono mt-2">
                 💳 Transferencia · Mercado Pago
               </div>
             </div>

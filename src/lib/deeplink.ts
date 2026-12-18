@@ -174,6 +174,8 @@ export function buildAdReturnLink(): string | null {
   const utmSource = params.get("utm_source") || utm.utm_source
   const utmMedium = params.get("utm_medium") || utm.utm_medium
   const utmCampaign = params.get("utm_campaign") || utm.utm_campaign
+  const utmContent = params.get("utm_content") || utm.utm_content
+  const utmTerm = params.get("utm_term") || utm.utm_term
 
   if (!fbclid && !utmSource) return null
 
@@ -182,6 +184,8 @@ export function buildAdReturnLink(): string | null {
   if (utmSource) q.set("utm_source", utmSource)
   if (utmMedium) q.set("utm_medium", utmMedium)
   if (utmCampaign) q.set("utm_campaign", utmCampaign)
+  if (utmContent) q.set("utm_content", utmContent)
+  if (utmTerm) q.set("utm_term", utmTerm)
 
   return `${DEEP_LINKS.reservar}?${q.toString()}`
 }
