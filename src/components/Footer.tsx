@@ -110,7 +110,13 @@ export default function Footer() {
         </div>
 
         <div className="pt-6 border-t border-white/5 flex flex-col sm:flex-row gap-3 justify-between items-center text-xs text-white/40 font-mono">
-          <div>© {new Date().getFullYear()} KUNZERA · Todos los derechos reservados.</div>
+          <div>
+            © {new Date().getFullYear()} KUNZERA · Todos los derechos reservados. ·{" "}
+            {/* Solo acá, en chico (decisión de Eze 18/12): no va en el chat. */}
+            <a href="/privacidad.html" className="hover:text-white/70 transition">
+              Privacidad
+            </a>
+          </div>
           <div>PC Optimizer · Windows Tweaks & Advanced BIOS</div>
         </div>
       </div>

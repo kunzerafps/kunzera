@@ -219,6 +219,8 @@ const ANALIZADOR_URL = "https://kunzera.com/analizador"
 
 function AnalizadorCard() {
   const [copied, setCopied] = useState(false)
+  // 18/12: solo texto, sin dibujos que imiten las ventanas de Chrome/Windows
+  // (imitar avisos de seguridad del sistema es motivo de rechazo en Meta).
   // La cajita de los 2 avisos (Chrome + SmartScreen) se abre recién al tocar
   // descargar: la portada queda limpia y los pasos aparecen cuando hacen falta.
   const [showSteps, setShowSteps] = useState(false)
@@ -325,10 +327,6 @@ function AnalizadorCard() {
                   <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand-600 text-xs font-bold text-white">1</span>
                   <div>
                     <b className="text-white">Chrome</b> te pregunta si lo querés descargar → tocá <b className="text-white">Conservar</b>.
-                    <div className="mt-2 rounded-md border border-white/15 bg-[#2b2b2f] px-2.5 py-2 text-[11px] text-white/85">
-                      ¿Querés descargar KUNZERA_Analizador.exe de todos modos?
-                      <span className="mt-1.5 block w-fit rounded bg-[#8ab4f8] px-2 py-0.5 font-semibold text-black">Conservar</span>
-                    </div>
                   </div>
                 </div>
                 <div className="flex gap-2.5 text-[13px] text-white/75 leading-snug">
@@ -336,13 +334,6 @@ function AnalizadorCard() {
                   <div>
                     <b className="text-white">Windows</b> muestra un cartel azul → tocá <b className="text-white">Más información</b> y después{" "}
                     <b className="text-white">Ejecutar de todas formas</b>.
-                    <div className="mt-2 rounded-md bg-[#0063b1] px-2.5 py-2 text-[11px] text-white">
-                      Windows protegió su PC
-                      <u className="mt-1 block w-fit text-[#cfe6ff]">Más información</u>
-                      <span className="mt-1.5 block w-fit whitespace-nowrap bg-white px-2 py-0.5 font-semibold text-black">
-                        Ejecutar de todas formas
-                      </span>
-                    </div>
                   </div>
                 </div>
               </div>
@@ -359,12 +350,14 @@ function AnalizadorCard() {
 
 // Mini maqueta de la pantalla de resultado del Analizador (marcada como ejemplo:
 // los números no son de nadie, solo muestran qué te devuelve el programa).
-// Igual que la pantalla real del Analizador (15/12): % mal por parte, criticas marcadas.
+// % mal por parte. Sin "ESTADO CRÍTICO" ni etiquetas "CRÍTICO" (borrado 18/12
+// a pedido de Eze): el tono de alarma sobre la PC del usuario es lo que Meta
+// marca como engañoso.
 const PREVIEW_PARTS = [
-  { name: "Prioridad de juegos", pct: 100, bad: 40, crit: true },
-  { name: "Energía y procesador", pct: 90, bad: 18, crit: true },
-  { name: "Windows y núcleo", pct: 87, bad: 111, crit: true },
-  { name: "Discos", pct: 100, bad: 51, crit: false },
+  { name: "Prioridad de juegos", pct: 100, bad: 40 },
+  { name: "Energía y procesador", pct: 90, bad: 18 },
+  { name: "Windows y núcleo", pct: 87, bad: 111 },
+  { name: "Discos", pct: 100, bad: 51 },
 ]
 
 function ResultPreview() {
@@ -372,9 +365,6 @@ function ResultPreview() {
     <div className="mt-6 rounded-2xl border border-white/10 bg-black/50 p-5">
       <div className="flex items-center justify-between">
         <span className="text-[11px] font-mono uppercase tracking-widest text-white/40">Ejemplo de resultado</span>
-        <span className="rounded-full bg-brand-600/20 border border-brand-600/50 px-2.5 py-0.5 text-[11px] font-bold text-brand-300">
-          ⚠ ESTADO CRÍTICO
-        </span>
       </div>
       <div className="mt-3 flex items-baseline gap-3">
         <span className="font-display font-black text-5xl text-brand-500 leading-none">349</span>
@@ -384,12 +374,7 @@ function ResultPreview() {
         {PREVIEW_PARTS.map((p) => (
           <div key={p.name}>
             <div className="flex justify-between text-xs text-white/60 mb-1">
-              <span className="flex items-center gap-1.5">
-                {p.name}
-                {p.crit && (
-                  <span className="rounded bg-brand-600 px-1 py-px text-[9px] font-bold text-white">CRÍTICO</span>
-                )}
-              </span>
+              <span>{p.name}</span>
               <span className="font-bold text-brand-400">{p.bad} mal</span>
             </div>
             <div className="h-1.5 rounded-full bg-white/[0.07] overflow-hidden">
