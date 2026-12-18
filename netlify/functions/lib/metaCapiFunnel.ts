@@ -48,8 +48,16 @@ export const FUNNEL_EVENTS = [
   // Tocó el botón de WhatsApp. Sólo señal / atribución — nunca objetivo de
   // campaña (ver src/lib/pixel.ts).
   "Contact",
+  // Tocó "Analizá tu PC gratis" (bajó el Analizador en la compu o se mandó
+  // el link desde el celular). Sólo para armar un público de remarketing —
+  // nunca objetivo de campaña.
+  "analizador",
 ] as const
 export type FunnelEventName = (typeof FUNNEL_EVENTS)[number]
+
+// Eventos cuyo content_name es texto libre (de DÓNDE pasó), no un pack: no se
+// les inventa content_ids/content_type de producto.
+const FREE_TEXT_NAME_EVENTS: readonly string[] = ["Contact", "analizador"]
 
 // Eventos que se mandan por esta misma vía técnica pero SOLO desde el
 // servidor, nunca desde el endpoint público — el caller ya verificó que la
@@ -197,10 +205,11 @@ export async function sendMetaFunnelEvent(params: MetaCapiFunnelEvent): Promise<
       customData.content_ids = params.contentIds
       customData.content_type = params.contentType || "product"
       if (params.contentName) customData.content_name = params.contentName
-    } else if (params.eventName === "Contact" && params.contentName) {
+    } else if (FREE_TEXT_NAME_EVENTS.includes(params.eventName) && params.contentName) {
       // Contact: contentName es DE DÓNDE tocó WhatsApp ("whatsapp_float",
-      // "footer_whatsapp", "chat_bot", …), no un pack. Se manda como texto
-      // libre, sin inventarle content_ids/content_type de producto.
+      // "footer_whatsapp", "chat_bot", …), no un pack. analizador: qué botón
+      // ("descarga" en la compu, "enviar_link" en el celular). Se manda como
+      // texto libre, sin inventarle content_ids/content_type de producto.
       customData.content_name = params.contentName
     } else if (params.contentName) {
       // Modo viejo (compat): el cliente manda el slug interno

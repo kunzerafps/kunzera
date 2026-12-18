@@ -168,4 +168,11 @@ describe("topes de ViewContent y Contact", () => {
     expect(firedOnceInSession("viewContent")).toBe(false)
     expect(firedOnceInSession("contact")).toBe(false)
   })
+
+  it("'tocó el Analizador' se cuenta una vez por visita y no se mezcla con WhatsApp", () => {
+    expect(firedOnceInSession("analizador")).toBe(false)
+    markFiredOnceInSession("analizador")
+    expect(firedOnceInSession("analizador")).toBe(true)
+    expect(firedOnceInSession("contact")).toBe(false)
+  })
 })

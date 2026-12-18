@@ -162,6 +162,9 @@ const FIRED_ONCE_KEYS = {
   // solo el chat tenía tope, y era un ref de React (por carga de página):
   // una persona podía generar 3 o 4 Contact en la misma visita.
   contact: "kz_contact_fired",
+  // "Tocó el botón del Analizador" (descarga en la compu o mandar el link
+  // desde el celular): una vez por visita, aunque lo toque varias veces.
+  analizador: "kz_analizador_fired",
 } as const
 
 type FiredOnceEvent = keyof typeof FIRED_ONCE_KEYS

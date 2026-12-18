@@ -149,6 +149,10 @@ const SERVER_BACKED_EVENTS = [
   // pueda atribuir al anuncio en vez de caer en "vino de la nada". El píxel
   // del navegador solo se pierde en iOS/Safari/adblock.
   "Contact",
+  // "analizador": tocó "Analizá tu PC gratis". Sólo para armar un público de
+  // remarketing (gente interesada que todavía no compró); nunca objetivo de
+  // campaña. Ver Hero.tsx → AnalizadorCard.
+  "analizador",
 ] as const
 export type ServerBackedEventName = (typeof SERVER_BACKED_EVENTS)[number]
 

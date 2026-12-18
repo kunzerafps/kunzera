@@ -329,6 +329,23 @@ describe("capi-funnel", () => {
     expect(data.user_data.fbp).toBe("fb.1.1.2")
   })
 
+  it("acepta 'analizador' con content_name de texto libre: sin content_ids de producto ni monto", async () => {
+    const fm = installFetchMock()
+    fm.on("graph.facebook.com", () => jsonResponse({}))
+    const ctx = { ip: "190.190.190.191" } as any
+
+    await funnelHandler(
+      req({ eventId: "cf-analizador-1", event: "analizador", contentName: "descarga", externalId: "vid-abc" }),
+      ctx,
+    )
+
+    const data = JSON.parse(String(fm.callsTo("graph.facebook.com")[0].init?.body)).data[0]
+    expect(data.event_name).toBe("analizador")
+    expect(data.custom_data).toEqual({ content_name: "descarga" })
+    expect(data.user_data.external_id[0]).toHaveLength(64)
+    expect(data.user_data.client_ip_address).toBe("190.190.190.191")
+  })
+
   it("un event_name no permitido (ej. Purchase) no manda nada a Meta", async () => {
     const fm = installFetchMock()
     const ctx = { ip: "1.2.3.4" } as any

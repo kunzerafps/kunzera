@@ -3,6 +3,8 @@ import { ArrowRight, Check, Download, ScanSearch } from "lucide-react"
 import { useEffect, useState } from "react"
 import { openChat } from "../lib/chatBus"
 import { useSiteConfig } from "../hooks/useWaMessages"
+import { trackServerBackedEvent } from "../lib/pixel"
+import { firedOnceInSession, markFiredOnceInSession } from "../lib/storage"
 
 const BENEFIT_TAGS = ["Menos tirones", "Menos input lag", "Balas que pegan", "Conocé la PC que compraste"]
 
@@ -217,6 +219,16 @@ function ProofCard() {
 // botón comparte/copia el link para abrirlo en la compu.
 const ANALIZADOR_URL = "https://kunzera.com/analizador"
 
+// Le avisa a Meta que la persona tocó el botón del Analizador, para que
+// Matías pueda armar un público de remarketing ("le interesó, no compró").
+// Evento propio (no Lead): las campañas de ventas no aprenden de esto.
+// Una vez por visita. `donde`: qué botón tocó.
+function avisarAnalizador(donde: "descarga" | "enviar_link") {
+  if (firedOnceInSession("analizador")) return
+  markFiredOnceInSession("analizador")
+  trackServerBackedEvent("analizador", undefined, { content_name: donde })
+}
+
 function AnalizadorCard() {
   const [copied, setCopied] = useState(false)
   // 18/12: solo texto, sin dibujos que imiten las ventanas de Chrome/Windows
@@ -226,6 +238,7 @@ function AnalizadorCard() {
   const [showSteps, setShowSteps] = useState(false)
 
   async function sendToPc() {
+    avisarAnalizador("enviar_link")
     try {
       if (navigator.share) {
         await navigator.share({
@@ -288,7 +301,10 @@ function AnalizadorCard() {
             {/* Compu: descarga directa */}
             <a
               href="/analizador"
-              onClick={() => setShowSteps(true)}
+              onClick={() => {
+                avisarAnalizador("descarga")
+                setShowSteps(true)
+              }}
               className="hidden md:inline-flex btn-primary mt-7 !px-8 !py-4 !text-lg animate-glow"
               download
             >
