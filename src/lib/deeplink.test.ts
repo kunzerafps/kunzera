@@ -113,6 +113,49 @@ describe("handleDeepLink — reservar turno directo", () => {
   })
 })
 
+describe("handleDeepLink — link del saludo de MENSAJES (?utm_source=wsp)", () => {
+  it("en la portada abre el chat en el flujo de reserva, sin tocar la URL", () => {
+    const h = setup("/?utm_source=wsp")
+    handleDeepLink()
+    // auto:true -> no cuenta como "Contact" en Meta
+    expect(h.events).toEqual([{ startReservation: true, auto: true }])
+    expect(h.replaceStateArgs).toEqual([]) // el utm queda para la atribución
+    expect(h.scrolledIds).toEqual([])
+  })
+
+  it("también con WSP en mayúsculas", () => {
+    const h = setup("/?utm_source=WSP")
+    handleDeepLink()
+    expect(h.events).toEqual([{ startReservation: true, auto: true }])
+  })
+
+  it("una vez por visita: recargar la página no lo vuelve a abrir", () => {
+    const h = setup("/?utm_source=wsp")
+    handleDeepLink()
+    handleDeepLink() // F5 con el mismo ?utm_source=wsp en la URL
+    expect(h.events).toHaveLength(1)
+  })
+
+  it("otro utm_source (ej. el de los anuncios de ventas) no abre nada", () => {
+    const h = setup("/?utm_source=meta&utm_medium=paid")
+    handleDeepLink()
+    expect(h.events).toEqual([])
+  })
+
+  it("un link explícito manda: /packs?utm_source=wsp baja a precios y no abre el chat", () => {
+    const h = setup("/packs?utm_source=wsp")
+    handleDeepLink()
+    expect(h.scrolledIds).toEqual(["pricing"])
+    expect(h.events).toEqual([])
+  })
+
+  it("un pack explícito manda: abre con ese pack", () => {
+    const h = setup("/?utm_source=wsp&pack=diamante")
+    handleDeepLink()
+    expect(h.events).toEqual([{ pack: "diamante", auto: true }])
+  })
+})
+
 describe("handleDeepLink — pack explícito por path", () => {
   it.each([
     ["/reservar/platino", "platino"],

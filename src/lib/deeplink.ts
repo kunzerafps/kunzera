@@ -45,6 +45,33 @@ const RESERVAR_PATHS = new Set([
   "turno",
 ])
 
+// Link del saludo de los anuncios de MENSAJES (lo puso Matías el 24/11/2026:
+// kunzera.com/?utm_source=wsp). Esa persona ya vio los precios en WhatsApp y
+// tocó el link para reservar: se le abre el chat directo en "¿Qué pack querés
+// reservar?", igual que /reservar, sin tener que editar los anuncios (editar
+// un anuncio hace que Meta lo revise de nuevo y puede reiniciar su
+// aprendizaje). Decisión de Eze, 18/12/2026.
+const WSP_UTM_SOURCE = "wsp"
+// Una vez por visita: el utm queda en la URL (cleanPath lo conserva a
+// propósito), así que sin este tope cada recarga volvería a abrir el chat.
+const WSP_OPENED_KEY = "kz_wsp_chat_opened"
+
+function wspChatAlreadyOpened(): boolean {
+  try {
+    return sessionStorage.getItem(WSP_OPENED_KEY) === "1"
+  } catch {
+    return false
+  }
+}
+
+function markWspChatOpened(): void {
+  try {
+    sessionStorage.setItem(WSP_OPENED_KEY, "1")
+  } catch {
+    /* modo privado — en el peor caso se abre de nuevo al recargar */
+  }
+}
+
 function scrollToPricing(): void {
   // Doble rAF: espera a que <section id="pricing"> este montada y con
   // layout antes de calcular el scroll.
@@ -106,16 +133,26 @@ export function handleDeepLink(): void {
     return
   }
 
+  // 2) Llegó a la portada desde el saludo de los anuncios de MENSAJES
+  //    (?utm_source=wsp) -> mismo efecto que /reservar. Solo en la portada:
+  //    un link explícito (/packs, /reservar/<pack>, ?pack=) manda.
+  if (!first && (params.get("utm_source") || "").toLowerCase() === WSP_UTM_SOURCE) {
+    if (wspChatAlreadyOpened()) return
+    markWspChatOpened()
+    openChat({ startReservation: true, auto: true })
+    return
+  }
+
   if (!first) return
 
-  // 2) Reservar turno directo -> abre el chat en el flujo de reserva.
+  // 3) Reservar turno directo -> abre el chat en el flujo de reserva.
   if (RESERVAR_PATHS.has(first)) {
     openChat({ startReservation: true, auto: true })
     cleanPath()
     return
   }
 
-  // 3) Ver planes -> baja a la seccion de precios. El path /packs se deja
+  // 4) Ver planes -> baja a la seccion de precios. El path /packs se deja
   //    en la URL a proposito: recargar y volver a bajar no molesta y queda
   //    prolijo para compartir.
   if (PACKS_PATHS.has(first)) {
