@@ -26,8 +26,8 @@ export default function Footer() {
               </span>
             </div>
             <p className="text-white/50 text-sm max-w-sm leading-relaxed">
-              Optimización profesional de PC para gamers. Windows tweaks, BIOS
-              avanzado y overclock.
+              Optimización profesional de PC para gamers. Windows tweaks y BIOS
+              avanzado.
             </p>
           </div>
 
