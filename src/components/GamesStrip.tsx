@@ -18,7 +18,7 @@ const GAMES = [
 
 export default function GamesStrip() {
   return (
-    <div className="relative border-b border-brand-900/40">
+    <div className="relative border-y border-brand-900/40">
       <div className="max-w-7xl mx-auto section-padding py-5">
         <div className="flex flex-wrap items-center justify-center gap-2.5">
           <span className="text-xs font-mono uppercase tracking-widest text-white/40 mr-1">

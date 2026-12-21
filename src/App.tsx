@@ -7,6 +7,7 @@ import ResenaInicio from './components/ResenaInicio'
 import Regalo from './components/Regalo'
 import ArmaTuPC from './components/ArmaTuPC'
 import Programa from './components/Programa'
+import ResenasPagina from './components/ResenasPagina'
 import Results from './components/Results'
 import HowItWorks from './components/HowItWorks'
 import InstagramComments from './components/InstagramComments'
@@ -25,7 +26,7 @@ import { useContarVistasAlVolver, useLinksInternos, usePagina, type Pagina } fro
 
 // Qué muestra cada página. Desde el 18/12/2026 cada título del menú es una
 // página aparte (antes era una sola página larga, con los planes 2º para el
-// que llega de un anuncio). Inicio va corta: portada, franjas y cierre.
+// que llega de un anuncio). Inicio: portada, planes, quién soy y cierre.
 // Todas terminan con el cierre (CTA): ninguna página queda sin un botón para
 // comprar al final.
 const CONTENIDO: Record<Pagina, ReactNode> = {
@@ -33,6 +34,9 @@ const CONTENIDO: Record<Pagina, ReactNode> = {
     <>
       <Hero />
       <TrustStrip />
+      {/* 20/12/2026: los planes también en el Inicio, entre la portada y "Quién
+          soy". La página /planes y su título del menú siguen. */}
+      <Pricing />
       <GamesStrip />
       {/* 20/12/2026: "Quién soy" corto, en el Inicio (antes era una franja de
           equipos; ahora los equipos van adentro), y el regalo de las fiestas
@@ -55,6 +59,7 @@ const CONTENIDO: Record<Pagina, ReactNode> = {
   "/arma-tu-pc": (
     <>
       <ArmaTuPC />
+      <ResenasPagina pagina="armado" />
       <CTA armado />
     </>
   ),
@@ -63,6 +68,7 @@ const CONTENIDO: Record<Pagina, ReactNode> = {
   "/analiza-tu-pc": (
     <>
       <Programa />
+      <ResenasPagina pagina="analizador" />
       <CTA />
     </>
   ),

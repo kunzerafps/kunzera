@@ -80,9 +80,15 @@ export default function Hero() {
             <div className="flex flex-col items-start gap-3 mb-2">
               {/* Celular: los dos botones lado a lado, como en la compu (20/12/2026). */}
               <div className="flex gap-3 sm:gap-4 w-full sm:w-auto">
-                <a href="/planes" className="btn-ghost flex-none px-5 sm:px-8 whitespace-nowrap">
+                {/* Baja a los planes, que desde el 20/12/2026 están acá mismo. Con
+                    código y no con href="#pricing": un #ancla dispara popstate y
+                    router.ts volvería arriba. */}
+                <button
+                  onClick={() => document.getElementById("pricing")?.scrollIntoView({ behavior: "smooth" })}
+                  className="btn-ghost flex-none px-5 sm:px-8 whitespace-nowrap"
+                >
                   Ver packs
-                </a>
+                </button>
                 <button
                   onClick={() => openChat({ startReservation: true })}
                   className="btn-primary group flex-1 sm:flex-none px-4 sm:px-8 whitespace-nowrap"

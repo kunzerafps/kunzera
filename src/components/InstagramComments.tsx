@@ -34,6 +34,19 @@ export const COMMENTS: Comment[] = [
   { u: "juanmandolini", t: "28 sem", l: 3, c: "Tengo un Ryzen 7 5700, GPU 5060 Ti, 32gb de ram, y ningún juego me pasaba los 150 fps estables. Lo contacté, en 30 minutos me optimizó todo, ahora LoL, Valo y CS me van a más de 400 fps, recomendadísimo", destacado: { antes: "150", despues: "+400", pc: "Ryzen 7 5700 · 5060 Ti · 32 GB" } },
   { u: "ivantell", t: "33 sem", l: 0, c: "Crackkk, a mi batatita la dejó hecha un Ferrari!" },
   { u: "ferng95", t: "31 sem", l: 0, c: "Un lujo!! Nunca me anduvo tan bien, 100% recomiendo" },
+  // Sumados el 20/12/2026 desde los reels de @ezekunnnn, tal cual.
+  { u: "_gastyb", t: "2 sem", l: 0, c: "Un genio el tipo atención 10/10 excelente servicio muy recomendado" },
+  { u: "garciamirko_", t: "2 sem", l: 0, c: "El servicio y la atención es excelente, posta. Recomendado 100% 💪🏻 me deja la pc volando, y yo que juego cs noto una banda la mejora" },
+  { u: "valenzappitelli", t: "1 sem", l: 0, c: "Excelente atención. Muy rápido y recomendable! Grande kun" },
+  { u: "nicotrezza", t: "6 días", l: 0, c: "100% recomendable\nPase de 170 fps a 400 en promedio , la atención de Eze un lujo ,cada detalle y cada duda!\nRápido Y eficaz!!!" },
+  { u: "agustiii_n", t: "1 sem", l: 0, c: "Me dejó la pc al 100 , muy recomendable , la atención es excelente , mejoró bastante 👏" },
+  { u: "pabloplaceres_", t: "1 día", l: 1, c: "Recomendadisimo!!! Y Tipazo Eze!!" },
+  { u: "patoserenelli", t: "2 sem", l: 0, c: "Un genio hermano, muy buena onda y la pc vuela! Super recomendado 🫶🏻" },
+  { u: "carlosmiguel_9_12_2018", t: "4 sem", l: 2, c: "El servicio que tuve fue fantástico. Gracias" },
+  { u: "emiazcu_", t: "1 sem", l: 0, c: "Súper recomendando 🙌 todo muy rápido excelente servicio" },
+  { u: "santiago_esposito", t: "1 día", l: 0, c: "Hice la optimización y la pc vuela, en rob run nomas me aumento mas de 100 fps 🔥" },
+  { u: "seppo.13", t: "3 días", l: 1, c: "Muy recomendado, es MUY notoria la mejora 🙌🙌" },
+  { u: "fatimadaruich", t: "1 día", l: 1, c: "Recomiendo! Me dejo la pc como nueva" },
 ]
 
 const IG = "https://www.instagram.com/ezekunnnn/"
@@ -100,10 +113,11 @@ export function Destacado({ item }: { item: Comment }) {
   )
 }
 
-function Card({ item }: { item: Comment }) {
+// También la usan Armá tu PC y Analizá tu PC (ResenasPagina.tsx).
+export function Card({ item }: { item: Comment }) {
   return (
     <div className="break-inside-avoid mb-4 glass-card rounded-2xl p-5">
-      <p className="text-[15px] text-white/80 leading-relaxed mb-4">{conFpsResaltados(item.c)}</p>
+      <p className="text-[15px] text-white/80 leading-relaxed mb-4 whitespace-pre-line">{conFpsResaltados(item.c)}</p>
       <Autor item={item} />
     </div>
   )

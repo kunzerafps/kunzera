@@ -1,6 +1,7 @@
 import { motion, AnimatePresence } from "framer-motion"
 import { Menu, X, Zap } from "lucide-react"
 import { useEffect, useState } from "react"
+import { usePlanesALaVista } from "../hooks/usePlanesALaVista"
 import { openChat } from "../lib/chatBus"
 import { PAGINAS, usePagina } from "../lib/router"
 
@@ -8,6 +9,9 @@ import { PAGINAS, usePagina } from "../lib/router"
 // resuelve useLinksInternos (App.tsx), sin recargar la web.
 export default function Navbar() {
   const pagina = usePagina()
+  // El título marcado: el de la página, salvo en el Inicio mientras se ven los
+  // planes, que se marca "Planes" (pedido de Eze, 20/12/2026).
+  const marcada = usePlanesALaVista(pagina) ? "/planes" : pagina
   const [mobileOpen, setMobileOpen] = useState(false)
 
   // Si la página cambia por otro lado (atrás del navegador, un botón de la
@@ -42,7 +46,7 @@ export default function Navbar() {
               más juntos para que el logo no quede pegado a "Inicio". */}
           <nav className="hidden lg:flex items-center gap-4 xl:gap-8">
             {PAGINAS.map((p) => {
-              const isActive = pagina === p.ruta
+              const isActive = marcada === p.ruta
               return (
                 <a
                   key={p.ruta}
@@ -68,7 +72,9 @@ export default function Navbar() {
                 está en la nav de arriba. */}
             <a
               href="/planes"
-              className="lg:hidden inline-flex items-center whitespace-nowrap px-2.5 sm:px-3 py-2 text-xs font-semibold rounded-lg border border-brand-900/60 text-brand-300 hover:text-brand-200 hover:border-brand-600 transition"
+              className={`lg:hidden inline-flex items-center whitespace-nowrap px-2.5 sm:px-3 py-2 text-xs font-semibold rounded-lg border text-brand-300 hover:text-brand-200 hover:border-brand-600 transition underline-offset-4 ${
+                marcada === "/planes" ? "border-brand-600 underline decoration-brand-500" : "border-brand-900/60"
+              }`}
             >
               Planes
             </a>
@@ -107,7 +113,7 @@ export default function Navbar() {
                     href={p.ruta}
                     onClick={() => setMobileOpen(false)}
                     className={`py-3 text-sm border-b border-white/5 last:border-b-0 ${
-                      pagina === p.ruta ? "text-brand-400" : "text-white/70"
+                      marcada === p.ruta ? "text-brand-400" : "text-white/70"
                     }`}
                   >
                     {p.titulo}
