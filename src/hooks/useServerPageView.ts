@@ -1,6 +1,5 @@
 import { useEffect } from "react"
-import { getFbp, getFbc } from "../lib/cookies"
-import { getVisitorId } from "../lib/visitorId"
+import { mandarCopiaDelPageView } from "../lib/pageView"
 import { isStaffSession } from "../lib/pixel"
 
 // Manda a Meta, desde el servidor, el mismo PageView que index.html ya
@@ -24,38 +23,18 @@ export function useServerPageView(): void {
     const pvId = (window as unknown as { __kunzeraPvId?: string }).__kunzeraPvId
     if (!pvId) return
 
+    // La página en la que entró, tomada ya: es la del PageView del navegador.
+    // (Este efecto corre antes que el de deeplink.ts, que puede limpiar
+    // /reservar/<pack> a "/": useServerPageView va primero en App.)
+    const path = window.location.pathname
+
     // Pequeña espera: fbevents.js carga async y recién cuando termina pone
     // la cookie _fbp. Si a los 400ms todavía no está, se manda igual sin
     // fbp — degrada el matching, no bloquea el evento (ver
     // metaCapiPageView.ts, mismo criterio de "mejor esfuerzo" que Purchase
-    // usa para fbp/fbc).
+    // usa para fbp/fbc). El envío (con keepalive) está en pageView.ts.
     const timer = setTimeout(() => {
-      void fetch("/api/capi-pageview", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          eventId: pvId,
-          fbp: getFbp(),
-          fbc: getFbc(),
-          // ID propio del navegador (external_id) — es lo que le deja a Meta
-          // unir esta visita con una compra posterior aunque se pierda la
-          // cookie del píxel en el medio.
-          externalId: getVisitorId(),
-        }),
-        // CLAVE. Sin esto el navegador MATA el pedido si la página se
-        // descarga antes de que termine, y acá eso pasa todo el tiempo: el
-        // envío arranca recién a los 400ms (esperando la cookie _fbp) y
-        // mucha gente que llega de un anuncio rebota o toca un link antes.
-        //
-        // Se nota en los datos de Meta: la geo del PageView (que solo puede
-        // venir de esta copia server-side) llegaba al ~30%, mientras que en
-        // ViewContent —mismo origen de geo, pero disparado cuando la persona
-        // ya está navegando— llega al 96%. El PageView del navegador sí
-        // salía siempre, así que la visita se contaba igual: lo que faltaba
-        // era la mitad rica del dato (IP real, geo, resistencia a
-        // bloqueadores), justo en el tráfico pago.
-        keepalive: true,
-      }).catch(() => {})
+      mandarCopiaDelPageView(pvId, path)
     }, 400)
 
     return () => clearTimeout(timer)

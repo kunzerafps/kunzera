@@ -5,7 +5,7 @@ import ChatContainer from "./chatbot/ChatContainer"
 import ChatWindow from "./chatbot/ChatWindow"
 import { useChatFlow } from "../hooks/useChatFlow"
 import { useOrderSubmit } from "../hooks/useOrderSubmit"
-import { isExpanded } from "../lib/chatFlow"
+import { eventoDelBoton, isExpanded } from "../lib/chatFlow"
 import type { FlowEvent } from "../types/order"
 import { emitChatProgress, listenOpenChat, type OpenChatDetail } from "../lib/chatBus"
 import { PACKS } from "../lib/packs"
@@ -13,12 +13,16 @@ import { trackServerBackedEvent } from "../lib/pixel"
 import { trackContactOnce } from "../lib/contactEvent"
 import { packEventParams } from "../lib/prices"
 import { addToCartFiredForPack, markAddToCartFiredForPack, mpStartedFor } from "../lib/storage"
+import { useEsCelular, usePortadaALaVista } from "../hooks/usePortada"
 
 export default function ChatBot() {
   const flow = useChatFlow()
   const { submit } = useOrderSubmit(flow.dispatch)
   const [unread, setUnread] = useState(1)
   const pendingIntent = useRef<OpenChatDetail | null>(null)
+  // Cada botón de la web suma 1, así el pedido se atiende aunque el chat no
+  // cambie de estado (ya estaba en el saludo, o ya en el formulario).
+  const [botonesTocados, setBotonesTocados] = useState(0)
   const contactFired = useRef(false)
   // El chat se abrió solo por un deep-link de anuncio (/reservar, ?pack=…),
   // no por un clic de la persona. En ese caso NO se manda el pixel "Contact":
@@ -41,6 +45,19 @@ export default function ChatBot() {
   useEffect(() => {
     if (flow.open) setUnread(0)
   }, [flow.open])
+
+  // En el celular, el botón del chat no aparece mientras se ve la portada del
+  // Inicio: tapaba los precios (19/12/2026). Aparece junto con la barra de
+  // abajo. Al cargar la página sale con su demora de siempre (1,3 s); después,
+  // al bajar, aparece en el momento.
+  const portada = usePortadaALaVista()
+  const esCelular = useEsCelular()
+  const lanzadorOculto = esCelular && portada
+  const [demoraLanzador, setDemoraLanzador] = useState(1.3)
+  useEffect(() => {
+    const t = setTimeout(() => setDemoraLanzador(0), 1500)
+    return () => clearTimeout(t)
+  }, [])
 
   // Avisa al botón flotante de WhatsApp que se esconda cuando la persona ya se
   // comprometió con una reserva (eligió un pack o entró al formulario) — no
@@ -131,6 +148,7 @@ export default function ChatBot() {
   useEffect(() => {
     const off = listenOpenChat((detail) => {
       pendingIntent.current = detail
+      setBotonesTocados((n) => n + 1)
       if (detail.auto) autoOpened.current = true
       // Tocar un botón "Reservar" de la web es una acción real de la persona.
       else setInteracted(true)
@@ -139,23 +157,20 @@ export default function ChatBot() {
     return off
   }, [flow.setOpen])
 
-  // Cuando el greeting ya se procesó, dispara la intención guardada
+  // Atiende el botón tocado en la web. Antes solo se atendía en el saludo:
+  // si el chat ya se había abierto, el botón no hacía nada o seguía con el
+  // pack de antes (19/12/2026). Qué hace en cada paso: eventoDelBoton.
+  // "Reservar <pack>" va directo al nombre (ver PICK_PACK en chatFlow.ts).
   useEffect(() => {
     const intent = pendingIntent.current
     if (!intent) return
-    if (flow.ctx.state !== "greeting" && flow.ctx.state !== "exploring") return
+    const ev = eventoDelBoton(flow.ctx.state, intent)
+    if (ev === "esperar") return
     pendingIntent.current = null
-    const timer = setTimeout(() => {
-      if (intent.pack) {
-        // Va directo al nombre (sin el "¿Querés reservar tu turno ahora?"):
-        // la persona ya tocó "Reservar <pack>". Ver PICK_PACK en chatFlow.ts.
-        flow.dispatch({ type: "PICK_PACK", pack: intent.pack })
-      } else if (intent.startReservation) {
-        flow.dispatch({ type: "SELECT_CHIP", payload: "reservar", label: "Reservar turno" })
-      }
-    }, 300)
+    if (!ev) return
+    const timer = setTimeout(() => flow.dispatch(ev), 300)
     return () => clearTimeout(timer)
-  }, [flow.ctx.state, flow.dispatch])
+  }, [flow.ctx.state, flow.dispatch, botonesTocados])
 
   const mode = flow.forceExpanded
     ? "expanded"
@@ -202,15 +217,18 @@ export default function ChatBot() {
       {/* Launcher button */}
       <motion.button
         initial={{ scale: 0, opacity: 0 }}
-        animate={{ scale: 1, opacity: 1 }}
-        transition={{ delay: 1.3, type: "spring", stiffness: 200 }}
+        animate={{ scale: lanzadorOculto ? 0 : 1, opacity: lanzadorOculto ? 0 : 1 }}
+        transition={{ delay: lanzadorOculto ? 0 : demoraLanzador, type: "spring", stiffness: 200 }}
         onClick={() => flow.setOpen(!flow.open)}
         aria-label={flow.open ? "Cerrar chat" : "Abrir chat"}
+        aria-hidden={lanzadorOculto}
+        tabIndex={lanzadorOculto ? -1 : 0}
+        style={{ pointerEvents: lanzadorOculto ? "none" : "auto" }}
         className={`fixed bottom-20 right-6 z-[60] group md:bottom-6 ${
           flow.open ? "hidden sm:block" : "block"
         }`}
       >
-        <div className="launcher-pulse">
+        <div className="launcher-pulse relative">
           <div className="relative w-14 h-14 rounded-full bg-gradient-to-br from-brand-500 to-brand-800 flex items-center justify-center shadow-2xl shadow-brand-900/60 hover:scale-110 transition overflow-hidden">
             <div className="absolute inset-0 bg-gradient-to-br from-white/20 to-transparent" />
             <AnimatePresence mode="wait" initial={false}>
@@ -236,16 +254,18 @@ export default function ChatBot() {
                 </motion.div>
               )}
             </AnimatePresence>
-            {unread > 0 && !flow.open && (
-              <motion.span
-                initial={{ scale: 0 }}
-                animate={{ scale: 1 }}
-                className="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-white text-brand-700 text-[11px] font-bold flex items-center justify-center border-2 border-[#08090a]"
-              >
-                {unread}
-              </motion.span>
-            )}
           </div>
+          {/* El globito va afuera del círculo: adentro el overflow-hidden lo
+              cortaba y se veía una media luna sin el número (19/12/2026). */}
+          {unread > 0 && !flow.open && (
+            <motion.span
+              initial={{ scale: 0 }}
+              animate={{ scale: 1 }}
+              className="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-white text-brand-700 text-[11px] font-bold flex items-center justify-center border-2 border-[#08090a]"
+            >
+              {unread}
+            </motion.span>
+          )}
         </div>
       </motion.button>
 

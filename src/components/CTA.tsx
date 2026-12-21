@@ -2,9 +2,13 @@ import { motion } from "framer-motion"
 import { ArrowRight, Zap } from "lucide-react"
 import { openChat } from "../lib/chatBus"
 
-export default function CTA() {
+// Cierre: va al final de TODAS las páginas (18/12/2026), así ninguna
+// termina sin un botón para comprar. En Planes no lleva "Ver planes".
+// En Armá tu PC (armado) habla del armado y su botón lo pide (19/12/2026):
+// antes decía "en 20 minutos tenés tu PC volando" y abría las optimizaciones.
+export default function CTA({ verPlanes = true, armado = false }: { verPlanes?: boolean; armado?: boolean }) {
   return (
-    <section className="relative py-24 md:py-32 section-padding">
+    <section className="relative py-16 md:py-32 section-padding">
       <div className="max-w-5xl mx-auto">
         <motion.div
           initial={{ opacity: 0, y: 30 }}
@@ -18,7 +22,7 @@ export default function CTA() {
           <div className="absolute -top-40 -left-40 w-[500px] h-[500px] rounded-full pointer-events-none" style={{ background: "radial-gradient(circle, rgba(255,42,42,0.18) 0%, transparent 65%)" }} />
           <div className="absolute -bottom-40 -right-40 w-[500px] h-[500px] rounded-full pointer-events-none" style={{ background: "radial-gradient(circle, rgba(197,12,12,0.22) 0%, transparent 65%)" }} />
 
-          <div className="relative p-10 md:p-16 text-center">
+          <div className="relative p-8 md:p-16 text-center">
             <motion.div
               initial={{ scale: 0 }}
               whileInView={{ scale: 1 }}
@@ -35,22 +39,25 @@ export default function CTA() {
               <span className="text-gradient-red">romperla</span>?
             </h2>
             <p className="text-white/70 text-lg md:text-xl max-w-xl mx-auto mb-10">
-              Reservá tu turno online y en 20 minutos tenés tu
-              PC volando.
+              {armado
+                ? "Te digo qué comprar, pieza por pieza, según tu presupuesto. Entrega en 24-48 hs."
+                : "Reservá tu turno online y en 20 minutos tenés tu PC volando."}
             </p>
 
             <div className="flex flex-wrap gap-4 justify-center">
               <button
-                onClick={() => openChat({ startReservation: true })}
+                onClick={() => openChat(armado ? { pack: "armado" } : { startReservation: true })}
                 className="btn-primary group text-base"
               >
                 <Zap className="w-5 h-5" fill="currentColor" />
-                Reservar turno
+                {armado ? "Pedir armado" : "Comprar ahora"}
                 <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition" />
               </button>
-              <a href="#pricing" className="btn-ghost">
-                Ver packs de nuevo
-              </a>
+              {verPlanes && (
+                <a href="/planes" className="btn-ghost">
+                  Ver planes
+                </a>
+              )}
             </div>
           </div>
         </motion.div>

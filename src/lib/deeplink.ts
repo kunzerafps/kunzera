@@ -3,13 +3,14 @@ import { PACKS } from "./packs"
 import type { Pack } from "../types/order"
 import { getFbc } from "./cookies"
 import { getStoredUtm } from "./utm"
+import { avisarCambioDePagina } from "./router"
 
 // Deep-links para los anuncios. El problema: el anuncio manda a la portada
 // y la persona tiene que buscar el precio o el botón de reserva a mano —
 // o, peor, toca el ícono de WhatsApp y se queda esperando respuesta. Estos
 // links la dejan directo en lo que vino a hacer.
 //
-//   kunzera.com/packs             -> baja a la seccion de planes (#pricing)
+//   kunzera.com/packs             -> muestra la pagina de Planes (lo resuelve router.ts)
 //   kunzera.com/reservar          -> abre el chat directo en "reservar turno"
 //   kunzera.com/reservar/platino  -> abre el chat con Platino ya elegido
 //   kunzera.com/reservar/diamante -> abre el chat con Diamante ya elegido
@@ -33,7 +34,8 @@ const PACK_SLUGS: Record<string, Pack> = {
   armado: "armado",
 }
 
-// Paths que llevan a la seccion de planes.
+// Paths de planes. Solos muestran la pagina de Planes (router.ts); con un
+// pack atras (/packs/diamante) abren el chat con ese pack.
 const PACKS_PATHS = new Set(["packs", "planes", "precios", "pricing", "plan"])
 
 // Paths que abren el chat directo en el flujo de reserva.
@@ -72,23 +74,13 @@ function markWspChatOpened(): void {
   }
 }
 
-function scrollToPricing(): void {
-  // Doble rAF: espera a que <section id="pricing"> este montada y con
-  // layout antes de calcular el scroll.
-  requestAnimationFrame(() => {
-    requestAnimationFrame(() => {
-      document
-        .getElementById("pricing")
-        ?.scrollIntoView({ behavior: "smooth", block: "start" })
-    })
-  })
-}
-
 // Saca la ruta de reserva de la barra de direcciones para que un F5 no
 // vuelva a abrir el chat solo. Deja los utm y cualquier #hash; tambien
 // borra los alias ?pack=/?plan= ya consumidos (si no, en un link tipo
 // "/?pack=platino" el path ya es "/" y el refresh los volveria a leer).
-function cleanPath(): void {
+// `destino`: la pagina que queda detras del chat. Inicio, salvo que el link
+// fuera de planes (/packs/diamante, /planes?plan=...): ahi queda Planes.
+function cleanPath(destino: "/" | "/planes" = "/"): void {
   try {
     const q = new URLSearchParams(window.location.search)
     q.delete("pack")
@@ -97,8 +89,10 @@ function cleanPath(): void {
     window.history.replaceState(
       null,
       "",
-      "/" + (qs ? "?" + qs : "") + window.location.hash,
+      destino + (qs ? "?" + qs : "") + window.location.hash,
     )
+    // La direccion cambio: que la web muestre esa pagina (no es una visita nueva).
+    avisarCambioDePagina()
   } catch {
     /* history no disponible — no rompe nada */
   }
@@ -129,7 +123,7 @@ export function handleDeepLink(): void {
   // 1) Pack explicito -> abre el chat con ese pack ya seleccionado.
   if (pack) {
     openChat({ pack, auto: true })
-    cleanPath()
+    cleanPath(first && PACKS_PATHS.has(first) ? "/planes" : "/")
     return
   }
 
@@ -152,12 +146,10 @@ export function handleDeepLink(): void {
     return
   }
 
-  // 4) Ver planes -> baja a la seccion de precios. El path /packs se deja
-  //    en la URL a proposito: recargar y volver a bajar no molesta y queda
-  //    prolijo para compartir.
-  if (PACKS_PATHS.has(first)) {
-    scrollToPricing()
-  }
+  // 4) /packs y sus alias: no hace falta nada aca. Desde que cada titulo es
+  //    una pagina aparte (18/12/2026) router.ts ya muestra la pagina de
+  //    Planes; el path se deja en la URL a proposito (queda prolijo para
+  //    compartir).
 }
 
 // Referencia rapida de los links armados, para pegar en los anuncios.

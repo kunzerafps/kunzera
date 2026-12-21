@@ -2,7 +2,11 @@ import Navbar from './components/Navbar'
 import Hero from './components/Hero'
 import TrustStrip from './components/TrustStrip'
 import GamesStrip from './components/GamesStrip'
-import About from './components/About'
+import QuienSoy from './components/QuienSoy'
+import ResenaInicio from './components/ResenaInicio'
+import Regalo from './components/Regalo'
+import ArmaTuPC from './components/ArmaTuPC'
+import Programa from './components/Programa'
 import Results from './components/Results'
 import HowItWorks from './components/HowItWorks'
 import InstagramComments from './components/InstagramComments'
@@ -15,15 +19,90 @@ import WhatsAppFloat from './components/WhatsAppFloat'
 import StickyPlansBar from './components/StickyPlansBar'
 import AdminGate from './components/admin/AdminGate'
 import { useServerPageView } from './hooks/useServerPageView'
-import { useEffect } from 'react'
+import { useEffect, type ReactNode } from 'react'
 import { handleDeepLink } from './lib/deeplink'
+import { useContarVistasAlVolver, useLinksInternos, usePagina, type Pagina } from './lib/router'
+
+// Qué muestra cada página. Desde el 18/12/2026 cada título del menú es una
+// página aparte (antes era una sola página larga, con los planes 2º para el
+// que llega de un anuncio). Inicio va corta: portada, franjas y cierre.
+// Todas terminan con el cierre (CTA): ninguna página queda sin un botón para
+// comprar al final.
+const CONTENIDO: Record<Pagina, ReactNode> = {
+  "/": (
+    <>
+      <Hero />
+      <TrustStrip />
+      <GamesStrip />
+      {/* 20/12/2026: "Quién soy" corto, en el Inicio (antes era una franja de
+          equipos; ahora los equipos van adentro), y el regalo de las fiestas
+          (se apaga solo después de Reyes). */}
+      <QuienSoy />
+      {/* 19/12/2026: una reseña real, para el que llega con dudas. */}
+      <ResenaInicio />
+      <Regalo />
+      <CTA />
+    </>
+  ),
+  "/planes": (
+    <>
+      <Pricing />
+      {/* Sin preguntas acá: Eze quiere un solo apartado de FAQ, su página (19/12/2026). */}
+      <CTA verPlanes={false} />
+    </>
+  ),
+  // Menú B (18/12/2026): el Armado de PC tiene su página y ya no está en Planes.
+  "/arma-tu-pc": (
+    <>
+      <ArmaTuPC />
+      <CTA armado />
+    </>
+  ),
+  // "Analizá tu PC" es el Analizador gratis (lo eligió Eze el 18/12/2026;
+  // hasta el 20/12/2026 se llamó "Programa").
+  "/analiza-tu-pc": (
+    <>
+      <Programa />
+      <CTA />
+    </>
+  ),
+  "/como-trabajo": (
+    <>
+      <HowItWorks />
+      <Results />
+      <CTA />
+    </>
+  ),
+  // Reseñas no trae espacio arriba (en la página larga iba pegada a la
+  // sección anterior): sola, el menú fijo le taparía el título.
+  "/resenas": (
+    <>
+      <div className="pt-24 md:pt-32">
+        <InstagramComments />
+      </div>
+      <CTA />
+    </>
+  ),
+  "/faq": (
+    <>
+      <FAQ />
+      <CTA />
+    </>
+  ),
+}
 
 function App() {
   useServerPageView()
+  // Atrás/adelante del navegador: el PageView de la página a la que vuelve.
+  useContarVistasAlVolver()
+  // Los <a href="/planes"> cambian de página sin recargar (ver router.ts).
+  useLinksInternos()
+  const pagina = usePagina()
 
-  // Deep-links de los anuncios: /packs baja a los planes, /reservar abre el
-  // chat en el flujo de reserva. Corre una vez al montar; el listener del
-  // chat (ChatBot, hijo de App) ya esta armado para cuando se dispara.
+  // Deep-links de los anuncios: /reservar abre el chat en el flujo de
+  // reserva (/packs ya muestra Planes: index.html le pone /planes). Corre una vez
+  // al montar; el listener del chat (ChatBot, hijo de App) ya esta armado
+  // para cuando se dispara.
   useEffect(() => {
     handleDeepLink()
   }, [])
@@ -37,20 +116,8 @@ function App() {
 
       <div className="relative z-10">
         <Navbar />
-        <Hero />
-        {/* Los planes van 2º a propósito: es lo que la persona que llega de
-            un anuncio quiere ver primero (precio + qué incluye). La prueba
-            social (About/Results/Testimonios/IG) queda debajo para cerrar
-            a quien necesita más. */}
-        <Pricing />
-        <TrustStrip />
-        <GamesStrip />
-        <About />
-        <Results />
-        <HowItWorks />
-        <InstagramComments />
-        <FAQ />
-        <CTA />
+        {/* key: cada página se arma de cero, así sus animaciones vuelven a correr */}
+        <main key={pagina}>{CONTENIDO[pagina]}</main>
         <Footer />
       </div>
 

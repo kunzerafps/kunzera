@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { GREETING, initialContext, isExpanded, reduce } from "./chatFlow"
+import { GREETING, eventoDelBoton, initialContext, isExpanded, reduce } from "./chatFlow"
 import type { FlowContext } from "./chatFlow"
 import type { FlowEvent, OrderDraft } from "../types/order"
 
@@ -131,7 +131,7 @@ describe("chatFlow reducer — RESET (bug: chat muerto tras 'Descartar')", () =>
     ])
     // sin pack elegido tras el reset → pregunta el pack (no queda clavado)
     expect(ctx.state).toBe("exploring")
-    expect(lastChips(ctx)).toEqual(expect.arrayContaining(["platino", "diamante"]))
+    expect(lastChips(ctx)).toEqual(expect.arrayContaining(["reservar:platino", "reservar:diamante"]))
   })
 
   it("'Empezar de nuevo' desde el estado de error también deja 'greeting' navegable", () => {
@@ -396,10 +396,161 @@ describe("PICK_PACK (botón Reservar <pack> / link /reservar/<pack>)", () => {
     expect(ctx.draft.pack).toBe("armado")
   })
 
-  it("fuera de greeting/exploring no hace nada", () => {
+  // 19/12/2026: antes, con el formulario del nombre abierto, "Reservar
+  // Diamante" no hacía nada y el chat seguía con Platino.
+  it("en el formulario del nombre (sin escribir nada), otro pack cambia el pack", () => {
     const mid = run([{ type: "OPEN" }, { type: "PICK_PACK", pack: "platino" }])
     const after = reduce(mid, { type: "PICK_PACK", pack: "diamante" })
-    expect(after).toBe(mid)
+    expect(after.state).toBe("askName")
+    expect(after.draft.pack).toBe("diamante")
+    expect(after.draft.monto).not.toBe(mid.draft.monto) // el precio también es el de Diamante
+    const texts = after.messages.map((m) => m.text).join("\n")
+    expect(texts).toContain("Quiero Diamante")
+  })
+
+  it("en el formulario del nombre, el mismo pack no cambia nada", () => {
+    const mid = run([{ type: "OPEN" }, { type: "PICK_PACK", pack: "platino" }])
+    expect(reduce(mid, { type: "PICK_PACK", pack: "platino" })).toBe(mid)
+  })
+
+  it("en el formulario del nombre, Armado lleva a su pregunta", () => {
+    const mid = run([{ type: "OPEN" }, { type: "PICK_PACK", pack: "platino" }])
+    const after = reduce(mid, { type: "PICK_PACK", pack: "armado" })
+    expect(after.state).toBe("planPicked")
+    expect(after.draft.pack).toBe("armado")
+  })
+
+  it("en la pregunta de Armado, otro pack va directo al nombre con ese pack", () => {
+    const mid = run([{ type: "OPEN" }, { type: "PICK_PACK", pack: "armado" }])
+    const after = reduce(mid, { type: "PICK_PACK", pack: "diamante" })
+    expect(after.state).toBe("askName")
+    expect(after.draft.pack).toBe("diamante")
+  })
+
+  it("en '¿Querés reservar?' de un pack, 'Reservar' de ese mismo pack pasa al nombre", () => {
+    const mid = run([{ type: "OPEN" }, { type: "SELECT_CHIP", payload: "platino", label: "Platino" }])
+    expect(mid.state).toBe("planPicked")
+    const after = reduce(mid, { type: "PICK_PACK", pack: "platino" })
+    expect(after.state).toBe("askName")
+    expect(after.draft.pack).toBe("platino")
+  })
+
+  it("en la pregunta de Armado, 'Pedir armado' otra vez no cambia nada", () => {
+    const mid = run([{ type: "OPEN" }, { type: "PICK_PACK", pack: "armado" }])
+    expect(reduce(mid, { type: "PICK_PACK", pack: "armado" })).toBe(mid)
+  })
+
+  it("con datos ya cargados (nombre en adelante) no cambia el pack", () => {
+    const mid = run([
+      { type: "OPEN" },
+      { type: "PICK_PACK", pack: "platino" },
+      { type: "SET_NAME", value: "Juan Pérez" },
+    ])
+    expect(mid.state).toBe("askWhatsapp")
+    expect(reduce(mid, { type: "PICK_PACK", pack: "diamante" })).toBe(mid)
+  })
+})
+
+// 19/12/2026 (punto 17 de la auditoría): después de "Reservar turno" el chat
+// preguntaba el pack y después otra vez "¿Querés reservar tu turno ahora?".
+describe("'Reservar turno' → elegir pack va directo al nombre", () => {
+  const lista = () => run([{ type: "OPEN" }, { type: "SELECT_CHIP", payload: "reservar", label: "Reservar turno" }])
+
+  it("la lista tiene los 5 packs marcados como reserva", () => {
+    expect(lastChips(lista())).toEqual([
+      "reservar:platino",
+      "reservar:diamante",
+      "reservar:formateo",
+      "reservar:notebooks",
+      "reservar:armado",
+    ])
+  })
+
+  it.each(["platino", "diamante", "formateo", "notebooks"] as const)("%s: directo al nombre, sin volver a preguntar", (pack) => {
+    const ctx = reduce(lista(), { type: "SELECT_CHIP", payload: `reservar:${pack}`, label: "x" })
+    expect(ctx.state).toBe("askName")
+    expect(ctx.draft.pack).toBe(pack)
+    expect(ctx.draft.monto).toBeGreaterThan(0)
+    const texto = ctx.messages.map((m) => m.text).join("\n")
+    expect(texto).toContain("Elegiste el pack")
+    expect(texto).not.toContain("¿Querés reservar tu turno ahora?")
+  })
+
+  it("Armado mantiene su pregunta (explica que no hay turno)", () => {
+    const ctx = reduce(lista(), { type: "SELECT_CHIP", payload: "reservar:armado", label: "x" })
+    expect(ctx.state).toBe("planPicked")
+    expect(ctx.draft.pack).toBe("armado")
+  })
+
+  it("'Ver packs' (solo mirando) sigue preguntando si quiere reservar", () => {
+    const ctx = run([{ type: "OPEN" }, { type: "SELECT_CHIP", payload: "platino", label: "Platino" }])
+    expect(ctx.state).toBe("planPicked")
+    expect(ctx.messages.map((m) => m.text).join("\n")).toContain("¿Querés reservar tu turno ahora?")
+  })
+
+  it("desde la pregunta de Armado, un botón de la lista de reserva cambia de pack y va al nombre", () => {
+    const armado = reduce(lista(), { type: "SELECT_CHIP", payload: "reservar:armado", label: "x" })
+    const ctx = reduce(armado, { type: "SELECT_CHIP", payload: "reservar:diamante", label: "x" })
+    expect(ctx.state).toBe("askName")
+    expect(ctx.draft.pack).toBe("diamante")
+  })
+
+  it("una marca de reserva con un pack que no existe no hace nada", () => {
+    const antes = lista()
+    expect(reduce(antes, { type: "SELECT_CHIP", payload: "reservar:inventado", label: "x" })).toBe(antes)
+  })
+})
+
+describe("eventoDelBoton (botón de la web con el chat ya abierto antes)", () => {
+  it("si el chat todavía no saludó, espera", () => {
+    expect(eventoDelBoton("idle", { pack: "diamante" })).toBe("esperar")
+    expect(eventoDelBoton("idle", { startReservation: true })).toBe("esperar")
+  })
+
+  it.each(["greeting", "exploring", "planPicked", "askName"] as const)(
+    "'Reservar <pack>' en %s elige ese pack",
+    (state) => {
+      expect(eventoDelBoton(state, { pack: "diamante" })).toEqual({ type: "PICK_PACK", pack: "diamante" })
+    },
+  )
+
+  it.each(["askWhatsapp", "askEmail", "pickSlot", "armadoTipo", "review", "payment", "uploadProof", "submitting", "confirmed", "error"] as const)(
+    "'Reservar <pack>' en %s no hace nada (ya está cargando datos o pagando)",
+    (state) => {
+      expect(eventoDelBoton(state, { pack: "diamante" })).toBeNull()
+    },
+  )
+
+  it.each(["greeting", "exploring", "planPicked"] as const)("'Comprar ahora' en %s empieza la reserva", (state) => {
+    expect(eventoDelBoton(state, { startReservation: true })).toEqual({
+      type: "SELECT_CHIP",
+      payload: "reservar",
+      label: "Reservar turno",
+    })
+  })
+
+  it.each(["askName", "askWhatsapp", "pickSlot", "payment"] as const)("'Comprar ahora' en %s no hace nada", (state) => {
+    expect(eventoDelBoton(state, { startReservation: true })).toBeNull()
+  })
+
+  it("sin pack ni reserva no hace nada", () => {
+    expect(eventoDelBoton("greeting", {})).toBeNull()
+  })
+
+  it("el caso de la auditoría: Platino → cerrar → 'Reservar Diamante' termina en Diamante", () => {
+    const platino = run([{ type: "OPEN" }, { type: "PICK_PACK", pack: "platino" }])
+    const ev = eventoDelBoton(platino.state, { pack: "diamante" })
+    expect(ev).not.toBeNull()
+    const diamante = reduce(platino, ev as FlowEvent)
+    expect(diamante.draft.pack).toBe("diamante")
+  })
+
+  it("'Comprar ahora' → lista → 'Pedir armado' termina en Armado", () => {
+    const lista = run([{ type: "OPEN" }, { type: "SELECT_CHIP", payload: "reservar", label: "Reservar turno" }])
+    expect(lista.state).toBe("exploring")
+    const ev = eventoDelBoton(lista.state, { pack: "armado" })
+    const armado = reduce(lista, ev as FlowEvent)
+    expect(armado.draft.pack).toBe("armado")
   })
 })
 

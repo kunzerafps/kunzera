@@ -1,7 +1,11 @@
 import { motion } from "framer-motion"
-import { CalendarCheck, Monitor, Rocket } from "lucide-react"
+import { BellRing, CalendarCheck, Monitor, Rocket, ShieldCheck, Video } from "lucide-react"
 import { SiAnydesk, SiWhatsapp } from "react-icons/si"
 
+// Los pasos del turno, como se los cuento al cliente por WhatsApp y en el chat
+// (constants.ts / chatFlow.ts). Pasaron de 3 a 6 el 18/12/2026: lo que solo
+// decía el mensaje (el aviso antes, el respaldo, el BIOS por videollamada y el
+// soporte) ahora se ve antes de comprar.
 const steps = [
   {
     n: "01",
@@ -11,15 +15,33 @@ const steps = [
   },
   {
     n: "02",
+    icon: BellRing,
+    title: "Te aviso antes",
+    desc: "El día del turno te escribo por WhatsApp 10 minutos antes de la hora pactada. Mientras tanto, descargás AnyDesk.",
+  },
+  {
+    n: "03",
     icon: Monitor,
     title: "Nos conectamos",
     desc: "Me conecto por AnyDesk y hacemos una llamada por WhatsApp mientras trabajo. Ves todo en pantalla en tiempo real, aplico los +800 ajustes según tu pack.",
   },
   {
-    n: "03",
+    n: "04",
+    icon: ShieldCheck,
+    title: "Primero, tu respaldo",
+    desc: "Antes de tocar nada hago un punto de restauración y un backup del registro. No abro nada personal tuyo.",
+  },
+  {
+    n: "05",
+    icon: Video,
+    title: "El BIOS, juntos",
+    desc: "Si tu pack incluye BIOS, te hago una videollamada por WhatsApp: enfocás el monitor con el celular y lo configuramos juntos.",
+  },
+  {
+    n: "06",
     icon: Rocket,
     title: "PC a máximo rendimiento",
-    desc: "Termino los ajustes y te dejo todo funcionando al 100%. Ahora sí, a disfrutar de una jugabilidad como nunca.",
+    desc: "Termino los ajustes y te dejo todo funcionando al 100%, a disfrutar de una jugabilidad como nunca. Tenés 10 días de soporte por WhatsApp para cualquier duda.",
   },
 ]
 
@@ -30,17 +52,17 @@ const tools = [
 
 export default function HowItWorks() {
   return (
-    <section id="how" className="relative py-24 md:py-32 section-padding">
+    <section id="how" className="relative pt-24 pb-16 md:py-32 section-padding">
       <div className="max-w-7xl mx-auto">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.6 }}
-          className="text-center max-w-2xl mx-auto mb-16"
+          className="text-center max-w-2xl mx-auto mb-10 md:mb-16"
         >
           <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-brand-950/60 border border-brand-900 text-brand-300 text-xs font-mono uppercase tracking-widest mb-5">
-            Proceso
+            Cómo hago mi trabajo
           </div>
           <h2 className="font-display font-black text-4xl md:text-5xl lg:text-6xl mb-4 leading-tight">
             ¿Cómo <span className="text-gradient-red">funciona</span>?
@@ -51,7 +73,7 @@ export default function HowItWorks() {
         </motion.div>
 
         {/* Steps */}
-        <div className="grid md:grid-cols-3 gap-5 mb-16">
+        <div className="grid md:grid-cols-3 gap-3 md:gap-5 mb-10 md:mb-16">
           {steps.map((s, i) => {
             const Icon = s.icon
             return (
@@ -64,14 +86,17 @@ export default function HowItWorks() {
                 whileHover={{ y: -4 }}
                 className="relative"
               >
-                <div className="glass-card rounded-2xl p-6 h-full relative overflow-hidden">
-                  <div className="absolute top-4 right-4 font-display font-black text-5xl text-brand-900/50">
+                <div className="glass-card rounded-2xl p-5 md:p-6 h-full relative overflow-hidden">
+                  <div className="absolute top-4 right-4 font-display font-black text-4xl md:text-5xl text-brand-900/50">
                     {s.n}
                   </div>
-                  <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-brand-600 to-brand-900 flex items-center justify-center mb-4 shadow-glow-red">
-                    <Icon className="w-6 h-6 text-white" />
+                  {/* Celular: ícono y título en la misma línea (20/12/2026). */}
+                  <div className="flex items-center gap-3.5 mb-2 md:block md:mb-0">
+                    <div className="w-11 h-11 md:w-12 md:h-12 flex-none rounded-xl bg-gradient-to-br from-brand-600 to-brand-900 flex items-center justify-center md:mb-4 shadow-glow-red">
+                      <Icon className="w-5 h-5 md:w-6 md:h-6 text-white" />
+                    </div>
+                    <h3 className="font-display font-bold text-lg md:text-xl md:mb-2 pr-14 md:pr-0">{s.title}</h3>
                   </div>
-                  <h3 className="font-display font-bold text-xl mb-2">{s.title}</h3>
                   <p className="text-white/60 text-sm leading-relaxed">{s.desc}</p>
                 </div>
               </motion.div>
@@ -85,11 +110,11 @@ export default function HowItWorks() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.6 }}
-          className="relative glass-card rounded-2xl p-8 md:p-10 overflow-hidden"
+          className="relative glass-card rounded-2xl p-6 md:p-10 overflow-hidden"
         >
           <div className="absolute -top-20 -right-20 w-60 h-60 rounded-full pointer-events-none" style={{ background: "radial-gradient(circle, rgba(162,15,15,0.18) 0%, transparent 65%)" }} />
 
-          <div className="relative grid md:grid-cols-[auto_1fr] gap-8 items-center">
+          <div className="relative grid md:grid-cols-[auto_1fr] gap-5 md:gap-8 items-center">
             <div>
               <div className="text-xs font-mono text-brand-400 uppercase tracking-widest mb-2">
                 Requisitos

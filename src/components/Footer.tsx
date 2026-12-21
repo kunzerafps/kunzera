@@ -13,7 +13,9 @@ export default function Footer() {
 
   return (
     <footer className="relative border-t border-brand-900/40 bg-black/80">
-      <div className="max-w-7xl mx-auto section-padding py-12">
+      {/* En el celular, más espacio abajo: los botones flotantes y la barra
+          de abajo tapaban el "© 2026" y "Privacidad" (19/12/2026). */}
+      <div className="max-w-7xl mx-auto section-padding pt-12 pb-36 md:pb-12">
         <div className="grid md:grid-cols-4 gap-8 mb-10">
           <div className="md:col-span-2">
             <div className="flex items-center gap-2 mb-4">
@@ -37,33 +39,33 @@ export default function Footer() {
             </h4>
             <ul className="space-y-2 text-sm text-white/50">
               <li>
-                <a href="#pricing" className="hover:text-brand-400 transition">
+                <a href="/planes" className="hover:text-brand-400 transition">
                   Pack Platino
                 </a>
               </li>
               <li>
-                <a href="#pricing" className="hover:text-brand-400 transition">
+                <a href="/planes" className="hover:text-brand-400 transition">
                   Pack Diamante
                 </a>
               </li>
               <li>
-                <a href="#pricing" className="hover:text-brand-400 transition">
+                <a href="/planes" className="hover:text-brand-400 transition">
                   Pack Diamante + Formateo
                 </a>
               </li>
               <li>
-                <a href="#pricing" className="hover:text-brand-400 transition">
+                <a href="/planes" className="hover:text-brand-400 transition">
                   Pack Notebooks
                 </a>
               </li>
               <li>
-                <a href="#pricing" className="hover:text-brand-400 transition">
+                <a href="/arma-tu-pc" className="hover:text-brand-400 transition">
                   Armado de PC
                 </a>
               </li>
               <li>
-                <a href="#how" className="hover:text-brand-400 transition">
-                  Cómo funciona
+                <a href="/como-trabajo" className="hover:text-brand-400 transition">
+                  Cómo hago mi trabajo
                 </a>
               </li>
             </ul>

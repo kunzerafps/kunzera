@@ -157,6 +157,9 @@ const FIRED_ONCE_KEYS = {
   // componente: cada recarga de página sumaba otro. En los datos de Meta la
   // relación ViewContent/PageView pasó de ~15% a ~60% en una semana.
   viewContent: "kz_viewcontent_fired",
+  // "Vio el Armado de PC" (página Armá tu PC). Aparte del de Planes: cada uno
+  // se cuenta una vez por visita.
+  viewContentArmado: "kz_viewcontent_armado_fired",
   // "Tocó WhatsApp". Un solo tope COMPARTIDO por los 4 botones (flotante,
   // pie de página, link de recuperación del chat y apertura del chat). Antes
   // solo el chat tenía tope, y era un ref de React (por carga de página):

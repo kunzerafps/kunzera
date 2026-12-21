@@ -510,18 +510,20 @@ export function reduce(ctx: FlowContext, ev: FlowEvent): FlowContext {
         if (pack === "armado") {
           return reduce(ctx, { type: "SELECT_CHIP", payload: pack, label })
         }
-        const p = PACKS[pack]
-        const withUser = pushUser(ctx, label)
-        const withBot = pushMessages(withUser, [
-          bot(`${p.emoji} Elegiste el pack *${p.name}* (${formatARS(getArs(pack))}).`),
-        ])
-        return startReservation({
-          ...withBot,
-          draft: { ...ctx.draft, pack, monto: getArs(pack) },
-        })
+        return elegirPackYReservar(ctx, pack, label)
       }
       if (ev.type === "SELECT_CHIP") {
         const { payload, label } = ev
+        // Lista "¿Qué pack querés reservar?" (después de "Reservar turno",
+        // "Comprar ahora" o el link /reservar): ya dijo que quiere reservar,
+        // así que no se le vuelve a preguntar "¿Querés reservar tu turno
+        // ahora?" y va directo al nombre (pedido de Eze, 19/12/2026). Armado
+        // mantiene su pregunta: explica que no hay turno ni sesión remota.
+        const packAReservar = packDeLaListaDeReserva(payload)
+        if (packAReservar === "armado") {
+          return reduce(ctx, { type: "SELECT_CHIP", payload: packAReservar, label })
+        }
+        if (packAReservar) return elegirPackYReservar(ctx, packAReservar, label)
         if (isPack(payload)) {
           const pack = payload
           const withUser = pushUser(ctx, label)
@@ -584,11 +586,19 @@ export function reduce(ctx: FlowContext, ev: FlowEvent): FlowContext {
         if (payload === "reservar") {
           return startReservation(pushUser(ctx, label))
         }
-        if (payload === "packs" || isPack(payload)) {
+        if (payload === "packs" || isPack(payload) || packDeLaListaDeReserva(payload)) {
           return reduce(transition(ctx, "exploring"), ev)
         }
       }
       if (ev.type === "START_RESERVATION") return startReservation(ctx)
+      // "Reservar <pack>" tocado en la web con el chat en esta pregunta
+      // (19/12/2026): otro pack → se elige ese; el mismo → ya dijo que quiere
+      // reservar (Armado se queda en su pregunta, que explica que no hay turno).
+      if (ev.type === "PICK_PACK" && isPack(ev.pack)) {
+        if (ev.pack !== ctx.draft.pack) return reduce(transition(ctx, "exploring"), ev)
+        if (ev.pack !== "armado") return startReservation(pushUser(ctx, "Sí, reservar"))
+        return ctx
+      }
       // El input de texto queda visible en "planPicked" — si la persona
       // escribe ("sí dale", "cuánto sale") NO puede quedar en silencio. Se
       // pasa a "exploring" (conserva draft.pack) que sí interpreta texto libre.
@@ -603,6 +613,11 @@ export function reduce(ctx: FlowContext, ev: FlowEvent): FlowContext {
           { ...withBot, draft: { ...ctx.draft, nombre: ev.value }, error: undefined },
           "askWhatsapp",
         )
+      }
+      // Todavía no escribió nada: "Reservar <otro pack>" tocado en la web
+      // cambia de pack como si lo eligiera de nuevo (19/12/2026).
+      if (ev.type === "PICK_PACK" && isPack(ev.pack) && ev.pack !== ctx.draft.pack) {
+        return reduce(transition(ctx, "exploring"), ev)
       }
       break
 
@@ -835,17 +850,70 @@ export function reduce(ctx: FlowContext, ev: FlowEvent): FlowContext {
   return ctx
 }
 
+// Qué hace el chat con un botón de la web ("Reservar <pack>", "Comprar
+// ahora", los links de los anuncios) según dónde esté (19/12/2026). Antes
+// solo se atendían en el saludo: si la persona ya había abierto el chat, el
+// botón no hacía nada o seguía con el pack de antes (podía pagar Platino
+// queriendo Diamante).
+//   "esperar" = el chat todavía no saludó: se atiende apenas salude.
+//   null      = no se hace nada: ya está cargando sus datos o pagando.
+export function eventoDelBoton(
+  state: FlowState,
+  pedido: { pack?: Pack; startReservation?: boolean },
+): FlowEvent | "esperar" | null {
+  if (state === "idle") return "esperar"
+  if (pedido.pack) {
+    // Hasta el formulario del nombre no escribió nada: se cambia de pack.
+    if (state === "greeting" || state === "exploring" || state === "planPicked" || state === "askName") {
+      return { type: "PICK_PACK", pack: pedido.pack }
+    }
+    return null
+  }
+  if (pedido.startReservation) {
+    if (state === "greeting" || state === "exploring" || state === "planPicked") {
+      return { type: "SELECT_CHIP", payload: "reservar", label: "Reservar turno" }
+    }
+    return null
+  }
+  return null
+}
+
+// Los botones de la lista "¿Qué pack querés reservar?" llevan "reservar:"
+// adelante: así se distinguen de los de "Ver packs" (ahí la persona solo
+// estaba mirando y sí se le pregunta si quiere reservar). 19/12/2026.
+const RESERVAR_PACK = "reservar:"
+
+export function packDeLaListaDeReserva(payload: string): Pack | null {
+  if (!payload.startsWith(RESERVAR_PACK)) return null
+  const pack = payload.slice(RESERVAR_PACK.length)
+  return isPack(pack) ? pack : null
+}
+
+// Eligió el pack y ya dijo que quiere reservar: se confirma el pack y se pasa
+// directo al nombre.
+function elegirPackYReservar(ctx: FlowContext, pack: Pack, label: string): FlowContext {
+  const p = PACKS[pack]
+  const withUser = pushUser(ctx, label)
+  const withBot = pushMessages(withUser, [
+    bot(`${p.emoji} Elegiste el pack *${p.name}* (${formatARS(getArs(pack))}).`),
+  ])
+  return startReservation({
+    ...withBot,
+    draft: { ...ctx.draft, pack, monto: getArs(pack) },
+  })
+}
+
 function startReservation(ctx: FlowContext): FlowContext {
   // Si no hay pack seleccionado, preguntar antes de pedir datos
   if (!ctx.draft.pack) {
     const msg = pushMessages(ctx, [
       bot("Genial 🚀 ¿Qué pack querés reservar?", {
         chips: [
-          { label: `Platino (${formatARS(getArs("platino"))})`, payload: "platino" },
-          { label: `Diamante (${formatARS(getArs("diamante"))})`, payload: "diamante" },
-          { label: `Diamante + Formateo (${formatARS(getArs("formateo"))})`, payload: "formateo" },
-          { label: `Notebooks (${formatARS(getArs("notebooks"))})`, payload: "notebooks" },
-          { label: `Armado de PC (${formatARS(getArs("armado"))})`, payload: "armado" },
+          { label: `Platino (${formatARS(getArs("platino"))})`, payload: `${RESERVAR_PACK}platino` },
+          { label: `Diamante (${formatARS(getArs("diamante"))})`, payload: `${RESERVAR_PACK}diamante` },
+          { label: `Diamante + Formateo (${formatARS(getArs("formateo"))})`, payload: `${RESERVAR_PACK}formateo` },
+          { label: `Notebooks (${formatARS(getArs("notebooks"))})`, payload: `${RESERVAR_PACK}notebooks` },
+          { label: `Armado de PC (${formatARS(getArs("armado"))})`, payload: `${RESERVAR_PACK}armado` },
         ],
       }),
     ])

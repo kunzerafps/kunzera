@@ -10,7 +10,8 @@
 
     <!-- Vista previa al compartir el link (WhatsApp, Instagram, anuncios) -->
     <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://kunzera.com/" />
+    <!-- Sin og:url: con una dirección fija, al compartir cualquier página
+         WhatsApp y Facebook la tomaban como el Inicio (19/12/2026). -->
     <meta property="og:title" content="Kunzera · Optimización de PC gamer remota" />
     <meta property="og:description" content="Optimizo tu PC gamer a fondo, de Windows a BIOS, 100% remoto. +7.000 PCs optimizadas. Más FPS, menos input lag. Reservá tu turno online." />
     <meta property="og:image" content="https://kunzera.com/9zz.jpg" />
@@ -38,6 +39,43 @@
     t.src=v;s=b.getElementsByTagName(e)[0];
     s.parentNode.insertBefore(t,s)}(window, document,'script',
     'https://connect.facebook.net/en_US/fbevents.js');
+
+    // Los cambios de página sin recargar (menú, atrás/adelante) los cuenta la
+    // web (src/lib/router.ts + pageView.ts), con eventID y copia desde el
+    // servidor. Sin esto el píxel ADEMÁS los contaba solo, en cada
+    // pushState/replaceState: sin eventID, sin copia del servidor y también
+    // cuando la web solo limpia la dirección (/reservar → /, la vuelta de
+    // Mercado Pago), que no es una visita nueva.
+    fbq.disablePushState = true;
+    // Y como el PageView de la carga ya salió, el píxel descarta en silencio
+    // cualquier otro PageView de la misma carga salvo con esto (19/12/2026,
+    // visto en fbevents.js). Sin esto, en cada cambio de página a Meta solo
+    // le llegaba la copia del servidor.
+    fbq.allowDuplicatePageViews = true;
+
+    // Links viejos de los anuncios (kunzera.com/packs, /precios...): la
+    // dirección pasa a ser la de la página que se muestra (/planes) ANTES del
+    // primer PageView, así Meta cuenta la visita con la dirección real y no
+    // hace falta cambiarla después. Misma tabla que ALIAS en
+    // src/lib/paginas.ts (un test chequea que sean iguales). Solo con un
+    // tramo: /packs/platino lo resuelve deeplink.ts (abre el chat con ese
+    // pack). El ?fbclid=/utm se conserva.
+    (function () {
+      try {
+        var alias = {"packs": "/planes", "precios": "/planes", "pricing": "/planes", "plan": "/planes"};
+        // Links viejos con ancla (kunzera.com/#pricing, #faq...): los ponía el
+        // menú de la web de una sola página. Cada uno va a su página.
+        var anclas = {"pricing": "/planes", "faq": "/faq", "how": "/como-trabajo", "resultados": "/como-trabajo"};
+        var tramos = window.location.pathname.split('/').filter(Boolean);
+        var tramo = tramos.length === 1 ? tramos[0].toLowerCase() : '';
+        var ancla = tramos.length === 0 ? window.location.hash.replace(/^#/, '').toLowerCase() : '';
+        if (tramo && Object.prototype.hasOwnProperty.call(alias, tramo)) {
+          history.replaceState(null, '', alias[tramo] + window.location.search + window.location.hash);
+        } else if (ancla && Object.prototype.hasOwnProperty.call(anclas, ancla)) {
+          history.replaceState(null, '', anclas[ancla] + window.location.search);
+        }
+      } catch (e) { /* se muestra igual: router.ts también resuelve el alias */ }
+    })();
 
     // ── IDs propios para mejorar la coincidencia de eventos con Meta ──
     // Corre antes de que cargue el bundle; src/lib/visitorId.ts y

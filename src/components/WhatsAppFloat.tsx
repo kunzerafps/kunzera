@@ -5,6 +5,7 @@ import { waLink, WHATSAPP_FLOAT_MESSAGE } from "../lib/constants"
 import { withAdReturnLink } from "../lib/deeplink"
 import { listenChatProgress } from "../lib/chatBus"
 import { trackContactOnce } from "../lib/contactEvent"
+import { useEsCelular, usePortadaALaVista } from "../hooks/usePortada"
 
 export default function WhatsAppFloat() {
   // Se esconde cuando la persona ya eligió un pack o entró al flujo de reserva
@@ -12,6 +13,11 @@ export default function WhatsAppFloat() {
   // la compra en el sitio, no desviarla a una charla manual.
   const [inFunnel, setInFunnel] = useState(false)
   useEffect(() => listenChatProgress(setInFunnel), [])
+  // En el celular, mientras se ve la portada del Inicio, tampoco: tapaba los
+  // precios de arriba (19/12/2026). Aparece junto con la barra de abajo.
+  const portada = usePortadaALaVista()
+  const esCelular = useEsCelular()
+  const oculto = inFunnel || (esCelular && portada)
 
   // withAdReturnLink le suma al mensaje el link de regreso con fbclid+utm
   // SOLO cuando la visita vino de un anuncio (si no, el mensaje queda igual).
@@ -26,14 +32,14 @@ export default function WhatsAppFloat() {
   return (
     <motion.a
       initial={{ scale: 0, opacity: 0 }}
-      animate={{ scale: inFunnel ? 0 : 1, opacity: inFunnel ? 0 : 1 }}
+      animate={{ scale: oculto ? 0 : 1, opacity: oculto ? 0 : 1 }}
       transition={{ type: "spring", stiffness: 220, damping: 20 }}
       href={href}
       target="_blank"
       rel="noreferrer"
-      aria-hidden={inFunnel}
-      tabIndex={inFunnel ? -1 : 0}
-      style={{ pointerEvents: inFunnel ? "none" : "auto" }}
+      aria-hidden={oculto}
+      tabIndex={oculto ? -1 : 0}
+      style={{ pointerEvents: oculto ? "none" : "auto" }}
       onClick={() => trackContactOnce("whatsapp_float")}
       // bottom-left, no bottom-right: el lanzador del chat y el panel de chat
       // compacto ya ocupan esa esquina. En celular sube un poco (bottom-20)

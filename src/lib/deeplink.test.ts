@@ -82,13 +82,13 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
-describe("handleDeepLink — ver planes (scroll a #pricing)", () => {
+describe("handleDeepLink — ver planes (la página la muestra router.ts)", () => {
   it.each(["/packs", "/planes", "/precios", "/pricing", "/plan", "/packs/", "/PACKS"])(
-    "%s baja a #pricing, no abre chat ni toca la URL",
+    "%s no abre chat ni toca la URL",
     (path) => {
       const h = setup(path)
       handleDeepLink()
-      expect(h.scrolledIds).toEqual(["pricing"])
+      expect(h.scrolledIds).toEqual([])
       expect(h.events).toEqual([])
       expect(h.replaceStateArgs).toEqual([]) // el path /packs se deja a propósito
     },
@@ -142,10 +142,9 @@ describe("handleDeepLink — link del saludo de MENSAJES (?utm_source=wsp)", () 
     expect(h.events).toEqual([])
   })
 
-  it("un link explícito manda: /packs?utm_source=wsp baja a precios y no abre el chat", () => {
+  it("un link explícito manda: /packs?utm_source=wsp muestra Planes y no abre el chat", () => {
     const h = setup("/packs?utm_source=wsp")
     handleDeepLink()
-    expect(h.scrolledIds).toEqual(["pricing"])
     expect(h.events).toEqual([])
   })
 
@@ -158,17 +157,18 @@ describe("handleDeepLink — link del saludo de MENSAJES (?utm_source=wsp)", () 
 
 describe("handleDeepLink — pack explícito por path", () => {
   it.each([
-    ["/reservar/platino", "platino"],
-    ["/reservar/diamante", "diamante"],
-    ["/packs/platino", "platino"],
-    ["/packs/diamante", "diamante"],
-    ["/planes/diamante", "diamante"],
-    ["/RESERVAR/Platino", "platino"],
-  ])("%s abre el chat con el pack elegido y limpia el path", (path, pack) => {
+    ["/reservar/platino", "platino", "/"],
+    ["/reservar/diamante", "diamante", "/"],
+    ["/packs/platino", "platino", "/planes"],
+    ["/packs/diamante", "diamante", "/planes"],
+    ["/planes/diamante", "diamante", "/planes"],
+    ["/RESERVAR/Platino", "platino", "/"],
+  ])("%s abre el chat con el pack elegido y deja la dirección en %s", (path, pack, queda) => {
     const h = setup(path)
     handleDeepLink()
     expect(h.events).toEqual([{ pack, auto: true }])
-    expect(h.replaceStateArgs).toEqual(["/"])
+    // Detrás del chat: Inicio, o Planes si el link era de planes (19/12/2026).
+    expect(h.replaceStateArgs).toEqual([queda])
     expect(h.scrolledIds).toEqual([])
   })
 
@@ -207,6 +207,12 @@ describe("handleDeepLink — alias por query (?pack= / ?plan=)", () => {
     handleDeepLink()
     expect(h.replaceStateArgs).toEqual(["/?utm_source=ig&utm_campaign=reel"])
   })
+
+  it("/packs?plan=diamante deja Planes detrás del chat", () => {
+    const h = setup("/packs?plan=diamante&utm_source=ig")
+    handleDeepLink()
+    expect(h.replaceStateArgs).toEqual(["/planes?utm_source=ig"])
+  })
 })
 
 describe("handleDeepLink — no interfiere con el regreso de Mercado Pago", () => {
@@ -243,11 +249,11 @@ describe("handleDeepLink — no-op / edge cases", () => {
     expect(h.location.hash).toBe("#admin")
   })
 
-  it("segmento de pack desconocido en path de packs -> sólo scrollea", () => {
+  it("segmento de pack desconocido en path de packs -> no abre el chat (muestra Planes)", () => {
     const h = setup("/packs/oro")
     handleDeepLink()
     expect(h.events).toEqual([])
-    expect(h.scrolledIds).toEqual(["pricing"])
+    expect(h.replaceStateArgs).toEqual([])
   })
 
   // Los alias de "reservar" (p.ej. /reserva/platino) tambien toman el pack

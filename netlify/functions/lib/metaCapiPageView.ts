@@ -26,6 +26,9 @@ const PARTNER_AGENT = "kunzera-web"
 
 export type MetaCapiPageView = {
   eventId: string
+  // Dirección de la página (https://kunzera.com/planes...). Sin ella va la de
+  // siempre, kunzera.com/.
+  eventSourceUrl?: string
   fbp?: string
   fbc?: string
   // ID propio y estable del navegador (ver src/lib/visitorId.ts). Meta lo
@@ -110,7 +113,7 @@ export async function sendMetaPageViewEvent(params: MetaCapiPageView): Promise<M
               event_name: "PageView",
               event_time: Math.floor(Date.now() / 1000),
               action_source: "website",
-              event_source_url: EVENT_SOURCE_URL,
+              event_source_url: params.eventSourceUrl || EVENT_SOURCE_URL,
               event_id: params.eventId,
               partner_agent: PARTNER_AGENT,
               user_data: userData,

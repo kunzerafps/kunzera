@@ -129,7 +129,7 @@ export default function About() {
           className="text-center max-w-2xl mx-auto mb-16"
         >
           <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-brand-950/60 border border-brand-900 text-brand-300 text-xs font-mono uppercase tracking-widest mb-5">
-            Antes de reservar
+            Quién soy
           </div>
           <h2 className="font-display font-black text-4xl md:text-5xl lg:text-6xl mb-4 leading-tight">
             ¿A quién le vas a <span className="text-gradient-red">comprar</span>?

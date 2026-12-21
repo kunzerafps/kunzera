@@ -3,6 +3,9 @@ export default {
   content: ["./index.html", "./src/**/*.{js,ts,jsx,tsx}"],
   theme: {
     extend: {
+      // Planes: 4 tarjetas por fila recién desde acá. Más angosto, "ARS · USD" no
+      // entra al lado del precio (Eze, 19/12/2026: que el USD vaya al lado en todas).
+      screens: { "3xl": "1800px" },
       colors: {
         brand: {
           50: "#fff1f1",

@@ -80,13 +80,35 @@ describe("capi-pageview", () => {
     fm.on("graph.facebook.com", () => jsonResponse({}))
     const ctx = { ip: "201.201.201.201" } as any
 
-    for (let i = 0; i < 150; i++) {
+    for (let i = 0; i < 300; i++) {
       await pageViewHandler(req({ eventId: `pv-rl-${i}` }), ctx)
     }
     const callsAfterLimit = fm.calls.length
     await pageViewHandler(req({ eventId: "pv-rl-excedido" }), ctx)
 
-    expect(fm.calls.length).toBe(callsAfterLimit) // el request 151 no generó una llamada nueva
+    expect(callsAfterLimit).toBe(300) // los 300 de una misma IP pasan (una visita manda una copia por página)
+    expect(fm.calls.length).toBe(callsAfterLimit) // el request 301 no generó una llamada nueva
+  })
+
+  it.each([
+    ["/planes", "https://kunzera.com/planes"],
+    ["/arma-tu-pc", "https://kunzera.com/arma-tu-pc"],
+    ["/", "https://kunzera.com/"],
+    // link viejo de un anuncio: se manda la página que se mostró
+    ["/packs", "https://kunzera.com/planes"],
+    // no es una página de la web: la dirección de siempre
+    ["/reservar/platino", "https://kunzera.com/"],
+    ["https://otro-sitio.com/planes", "https://kunzera.com/"],
+    [undefined, "https://kunzera.com/"],
+  ])("la página %s llega a Meta como %s", async (path, esperado) => {
+    const fm = installFetchMock()
+    fm.on("graph.facebook.com", () => jsonResponse({}))
+    const ctx = { ip: "201.201.201.201" } as any
+
+    await pageViewHandler(req({ eventId: "pv-pagina-1", path }), ctx)
+
+    const body = JSON.parse(String(fm.callsTo("graph.facebook.com")[0].init?.body))
+    expect(body.data[0].event_source_url).toBe(esperado)
   })
 
   it("un método distinto de POST no hace nada", async () => {

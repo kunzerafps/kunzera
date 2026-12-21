@@ -20,14 +20,14 @@ const METRICS: Metric[] = [
 
 export default function Results() {
   return (
-    <section id="resultados" className="relative py-24 md:py-32 section-padding">
+    <section id="resultados" className="relative py-16 md:py-32 section-padding">
       <div className="max-w-7xl mx-auto">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.6 }}
-          className="text-center max-w-2xl mx-auto mb-16"
+          className="text-center max-w-2xl mx-auto mb-10 md:mb-16"
         >
           <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-brand-950/60 border border-brand-900 text-brand-300 text-xs font-mono uppercase tracking-widest mb-5">
             Ejemplo de resultados
