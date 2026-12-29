@@ -295,10 +295,10 @@ export default function Pricing() {
 
                   {/* Features */}
                   <ul className={`space-y-2 mb-4 md:space-y-2 md:mb-4 flex-1`}>
-                    {pack.features.map((feat, idx) => {
-                      // En Diamante + Formateo se resalta el primer ítem: es lo
-                      // único que lo diferencia del Diamante.
-                      const destacado = pack.tier === "formateo" && idx === 0
+                    {pack.features.map((feat) => {
+                      // En Diamante + Formateo van resaltados los 2 renglones (Eze,
+                      // 29/12/2026: "Todo lo del plan Diamante" no resaltaba).
+                      const destacado = pack.tier === "formateo"
                       // "Todo lo de Platino +" (Diamante): en negrita, sin recuadro.
                       const resumen = feat === TODO_PLATINO
                       return (
@@ -313,7 +313,7 @@ export default function Pricing() {
                         {/* Tildes todos grises (Eze, 19/12/2026, opción 1 de 3): con
                             algunos en rojo (todo Diamante, el 1.º de Formateo) "hace
                             creer que es más importante que otros". El rojo queda para
-                            los recuadros (el 1.º de Formateo y el soporte). */}
+                            los recuadros (los 2 de Formateo y el soporte). */}
                         <div className="mt-0.5 w-5 h-5 rounded-full flex items-center justify-center flex-shrink-0 bg-white/10">
                           <Check className="w-3 h-3 text-white" strokeWidth={3} />
                         </div>
