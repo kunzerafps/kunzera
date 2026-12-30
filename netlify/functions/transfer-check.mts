@@ -5,6 +5,7 @@ import { getSheetOrders } from "./lib/sheetOrders"
 import { notifyDiscord } from "./lib/discordAlert"
 import { todayInArgentina } from "./lib/argentinaTime"
 import { sendConfirmedSale } from "./lib/confirmedSale"
+import { mandarMailsDeTurno, type EstadoMails } from "./lib/turnoMail"
 import {
   incomingTransfers,
   matchTransfers,
@@ -27,6 +28,8 @@ import type { Order } from "../../src/types/order"
 //  2. Comprobante idéntico (mismo archivo) al de otra reserva: "repetido".
 //     No lee la imagen: una captura nueva del mismo comprobante no coincide,
 //     pero esa la agarra el punto 1 porque el pago ya se usó.
+//  3. Mail de confirmación a cada reserva nueva, con cualquier forma de pago
+//     (ver lib/turnoMail.ts). Va acá porque ya se tiene la planilla leída.
 
 const STATE_STORE = "transfer-check"
 const STATE_KEY = "state"
@@ -51,7 +54,7 @@ const MAX_META_PER_RUN = 4
 // andando. En false solo quedan los avisos de problemas.
 const NOTIFY_OK = true
 
-type State = {
+type State = EstadoMails & {
   verdicts: Record<string, { result: "ok" | "sospechosa"; at: number }>
   repeats?: Record<string, number>
   backfillDone?: boolean
@@ -217,6 +220,9 @@ export default async (): Promise<Response> => {
     const state: State = saved ?? { verdicts: {} }
     const orders = await getSheetOrders({ attempts: 2, timeoutMs: 8000 })
 
+    // Al mismo tiempo que los controles de abajo, para no sumarles espera.
+    const mails = mandarMailsDeTurno(orders, state, now)
+
     try {
       await checkTransfers(orders, state, now)
     } catch (err) {
@@ -236,8 +242,13 @@ export default async (): Promise<Response> => {
       )
     }
 
+    await mails
+
     for (const [key, v] of Object.entries(state.verdicts)) {
       if (now - v.at > VERDICT_KEEP_MS) delete state.verdicts[key]
+    }
+    for (const [key, at] of Object.entries(state.mails ?? {})) {
+      if (now - at > VERDICT_KEEP_MS) delete state.mails?.[key]
     }
     for (const [key, at] of Object.entries(state.repeats ?? {})) {
       if (now - at > VERDICT_KEEP_MS) delete state.repeats?.[key]
