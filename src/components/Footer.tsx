@@ -1,6 +1,6 @@
 import { useMemo } from "react"
 import { Zap } from "lucide-react"
-import { SiWhatsapp, SiDiscord, SiInstagram } from "react-icons/si"
+import { SiWhatsapp, SiInstagram } from "react-icons/si"
 import { waLink, WHATSAPP_MESSAGE_GENERAL } from "../lib/constants"
 import { withAdReturnLink } from "../lib/deeplink"
 import { trackContactOnce } from "../lib/contactEvent"
@@ -85,15 +85,6 @@ export default function Footer() {
                 aria-label="WhatsApp"
               >
                 <SiWhatsapp className="w-4 h-4" />
-              </a>
-              <a
-                href="https://discord.gg/8etjdmy3"
-                target="_blank"
-                rel="noreferrer"
-                className="w-10 h-10 rounded-lg bg-white/5 hover:bg-brand-500/20 border border-white/10 hover:border-brand-500/60 flex items-center justify-center transition"
-                aria-label="Discord"
-              >
-                <SiDiscord className="w-4 h-4" />
               </a>
               <a
                 href="https://www.instagram.com/ezekunnnn/"

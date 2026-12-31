@@ -14,7 +14,7 @@ export const PREGUNTAS: readonly Pregunta[] = [
   {
     tema: "Seguridad",
     q: "¿Es seguro? ¿Me van a romper la PC?",
-    a: "No. Antes de tocar nada creo un punto de restauración y backup del registro. Uso los mismos tweaks que ya probé en +7.000 PCs, todos reversibles.",
+    a: "Es 100% seguro. Antes de empezar con la optimización creo un punto de restauración y backup del registro. Uso los mismos tweaks que ya probé en +7.000 PCs, todos reversibles.",
   },
   {
     tema: "Seguridad",
@@ -54,7 +54,7 @@ export const PREGUNTAS: readonly Pregunta[] = [
   {
     tema: "Antes de comprar",
     q: "¿Cómo sé qué pack me conviene?",
-    a: "Contame qué PC tenés y qué juegos jugás por WhatsApp antes de reservar, y te digo cuál te conviene. Si tenés dudas, arrancar con Platino siempre es una apuesta segura.",
+    a: "Contame qué PC tenés y qué juegos jugás por WhatsApp antes de reservar, y te digo cuál te conviene. Si tenés dudas, Diamante es el que más eligen: incluye todo lo de Platino y además el BIOS.",
   },
   {
     tema: "Antes de comprar",
