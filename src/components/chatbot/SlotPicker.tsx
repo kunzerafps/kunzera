@@ -1,6 +1,6 @@
 import { motion } from "framer-motion"
 import { Clock, Loader2, RefreshCw } from "lucide-react"
-import { useEffect, useMemo, useState } from "react"
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react"
 import type { Slot } from "../../types/order"
 import { formatDayLabel } from "../../lib/formatters"
 import { TIMEZONE } from "../../lib/constants"
@@ -13,7 +13,22 @@ type Props = {
   onRefresh: () => void
 }
 
+// Baja el chat lo justo para que `el` quede a la vista. Si no entra entero
+// manda el borde de arriba, donde está la fila de días. Se mueve sólo el chat:
+// scrollIntoView puede arrastrar también la página que está atrás.
+function revealInChat(el: HTMLElement | null) {
+  const chat = el?.closest<HTMLElement>('[role="log"]')
+  if (!el || !chat) return
+  const gap = 16
+  const box = el.getBoundingClientRect()
+  const view = chat.getBoundingClientRect()
+  const hiddenBelow = box.bottom + gap - view.bottom
+  const roomAbove = box.top - gap - view.top
+  if (hiddenBelow > 0) chat.scrollTop += Math.min(hiddenBelow, roomAbove)
+}
+
 export default function SlotPicker({ slots, loading, error, onPick, onRefresh }: Props) {
+  const rootRef = useRef<HTMLDivElement>(null)
   const days = useMemo(() => {
     const map = new Map<string, Slot[]>()
     for (const s of slots) {
@@ -36,6 +51,15 @@ export default function SlotPicker({ slots, loading, error, onPick, onRefresh }:
     }
   }, [days, selectedDay])
 
+  // Los turnos llegan un rato después que el mensaje del bot: cuando el chat ya
+  // bajó solo, acá todavía decía "Cargando…", y los horarios quedaban por
+  // debajo de la pantalla sin nada que lo avisara (medido el 30/12/2026: 0 de
+  // 18 a la vista en 6 tamaños de pantalla). Lo mismo al tocar un día con más
+  // horarios que el anterior.
+  useLayoutEffect(() => {
+    if (!loading) revealInChat(rootRef.current)
+  }, [loading, selectedDay])
+
   if (loading) {
     return (
       <div className="mt-2 flex items-center gap-2 text-white/50 text-sm">
@@ -47,7 +71,7 @@ export default function SlotPicker({ slots, loading, error, onPick, onRefresh }:
 
   if (error) {
     return (
-      <div className="mt-2 flex flex-col gap-2">
+      <div ref={rootRef} className="mt-2 flex flex-col gap-2">
         <div className="text-red-400 text-sm">No pudimos cargar los turnos.</div>
         <button
           onClick={onRefresh}
@@ -61,7 +85,7 @@ export default function SlotPicker({ slots, loading, error, onPick, onRefresh }:
 
   if (slots.length === 0) {
     return (
-      <div className="mt-2 text-white/60 text-sm">
+      <div ref={rootRef} className="mt-2 text-white/60 text-sm">
         No hay turnos libres en los próximos 30 días. Probá recargar en un rato.
       </div>
     )
@@ -72,7 +96,7 @@ export default function SlotPicker({ slots, loading, error, onPick, onRefresh }:
   const selectedKey = selected ? selected[0] : ""
 
   return (
-    <div className="mt-2 flex flex-col gap-3">
+    <div ref={rootRef} className="mt-2 flex flex-col gap-3">
       <div className="flex gap-1.5 overflow-x-auto pb-1 -mx-1 px-1">
         {days.map(([dayKey, daySlots]) => (
           <DayPill

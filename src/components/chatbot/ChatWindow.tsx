@@ -108,22 +108,18 @@ export default function ChatWindow({
       {showTextInput ? (
         <ChatInput onSend={handleFreeText} />
       ) : (
-        <div className="p-3 border-t border-brand-900/60 bg-black/40 flex-shrink-0 flex items-center justify-between gap-3">
-          {isTerminal ? (
+        <div className="p-3 border-t border-brand-900/60 bg-black/40 flex-shrink-0 flex items-center gap-3">
+          {isTerminal && (
             <button
               onClick={onDiscard}
               className="px-3 py-1.5 rounded-lg bg-brand-500/15 hover:bg-brand-500/30 border border-brand-500/40 hover:border-brand-500/70 text-brand-200 hover:text-white text-xs font-semibold transition"
             >
               Empezar de nuevo
             </button>
-          ) : (
-            <span className="text-[11px] text-white/40 font-mono">
-              Seguí el flujo arriba ↑
-            </span>
           )}
           <button
             onClick={onClose}
-            className="px-3 py-1.5 rounded-lg bg-white/5 hover:bg-red-500/20 border border-white/10 hover:border-red-500/40 text-white/70 hover:text-white text-xs font-semibold transition flex items-center gap-1.5"
+            className="ml-auto px-3 py-1.5 rounded-lg bg-white/5 hover:bg-red-500/20 border border-white/10 hover:border-red-500/40 text-white/70 hover:text-white text-xs font-semibold transition flex items-center gap-1.5"
           >
             <X className="w-3 h-3" /> Cerrar chat
           </button>
