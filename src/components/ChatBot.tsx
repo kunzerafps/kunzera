@@ -89,13 +89,18 @@ export default function ChatBot() {
   // acción real (escribir el nombre, tocar un botón): si no, cada clic del
   // anuncio contaba como "agregó al carrito" y Meta aprendía de gente que
   // solo entró. Mismo criterio que el Contact de abajo.
+  //
+  // Al volver de Mercado Pago pasaba lo mismo (31/12/2026): el chat se abre
+  // solo en el "¡Listo!" y salía otro AddToCart de una compra ya hecha. En
+  // "confirmed" no se está eligiendo nada, así que ahí nunca sale.
   useEffect(() => {
     const pack = flow.ctx.draft.pack
-    if (!pack) return
-    if (autoOpened.current && !interacted) return
+    if (!pack || flow.ctx.state === "confirmed") return
+    if ((autoOpened.current || flow.volvioDeMp) && !interacted) return
     if (addToCartFiredForPack() === pack) return
     markAddToCartFiredForPack(pack)
     trackServerBackedEvent("AddToCart", undefined, packEventParams(pack))
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [flow.ctx.draft.pack, interacted])
 
   // Contact: señal de "abrió el chat de reserva", sin importar si entró por
@@ -108,7 +113,7 @@ export default function ChatBot() {
   // Contact en la misma visita (abrir el chat + tocar el flotante + el del
   // pie). El ref se conserva igual para no reintentar en cada render.
   useEffect(() => {
-    if (flow.open && !contactFired.current && !autoOpened.current) {
+    if (flow.open && !contactFired.current && !autoOpened.current && !flow.volvioDeMp) {
       contactFired.current = true
       const pack = pendingIntent.current?.pack
       trackContactOnce(pack ? PACKS[pack].name : "chat_bot", {

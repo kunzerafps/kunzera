@@ -37,6 +37,8 @@ type FlowReturn = {
   resumable: ReturnType<typeof loadDraft>
   resumeDraft: () => void
   discardDraft: () => void
+  // El chat se abrió solo al volver de Mercado Pago: no lo abrió la persona.
+  volvioDeMp: boolean
   open: boolean
   setOpen: (open: boolean) => void
   forceExpanded: boolean
@@ -48,6 +50,7 @@ export function useChatFlow(): FlowReturn {
   const [ctx, rawDispatch] = useReducer(reduce, undefined, initialContext)
   const [typing, setTyping] = useState(false)
   const [open, setOpen] = useState(false)
+  const [volvioDeMp, setVolvioDeMp] = useState(false)
   const [forceExpanded, setForceExpanded] = useState(false)
   const [resumable, setResumable] = useState(() => loadDraft())
   const greeted = useRef(false)
@@ -130,6 +133,7 @@ export function useChatFlow(): FlowReturn {
       // Armado de PC vuelve con &pack=armado: su "¡Listo!" no habla de turno.
       const pack = params.get("pack") === "armado" ? ("armado" as const) : undefined
       rawDispatch({ type: "MP_RETURN", status: "success", draft: { turno, idempotencyKey: ref, pack } })
+      setVolvioDeMp(true)
       setOpen(true)
       setForceExpanded(true)
       return
@@ -142,6 +146,7 @@ export function useChatFlow(): FlowReturn {
       status: mp === "success" ? "success" : mp === "pending" ? "pending" : "failure",
       draft: stored.draft,
     })
+    setVolvioDeMp(true)
     setOpen(true)
     setForceExpanded(true)
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -181,6 +186,7 @@ export function useChatFlow(): FlowReturn {
     resumable,
     resumeDraft,
     discardDraft,
+    volvioDeMp,
     open,
     setOpen,
     forceExpanded,
