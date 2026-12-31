@@ -33,6 +33,37 @@ describe("capi-funnel", () => {
     expect(userData.ph[0]).toHaveLength(64)
   })
 
+  // 31/12/2026: pasaba por el recorte general de 200 letras y más de la mitad
+  // de los códigos reales son más largos. Cortado, Meta no reconoce el clic.
+  it("el código del clic del anuncio (fbc) llega ENTERO a Meta, aunque pase de 200 letras", async () => {
+    const ctx = { ip: "201.201.201.201" } as any
+    const fbc = "fb.1.1767100000000.".padEnd(231, "x") // 231 = el más largo medido
+    for (const event of ["ViewContent", "AddToCart", "Contact", "Lead", "InitiateCheckout"]) {
+      const fm = installFetchMock()
+      fm.on("graph.facebook.com", () => jsonResponse({}))
+
+      await funnelHandler(req({ eventId: `cf-fbc-${event}`, event, whatsapp: "1123456789", fbc }), ctx)
+
+      const userData = JSON.parse(String(fm.callsTo("graph.facebook.com")[0].init?.body)).data[0].user_data
+      expect(userData.fbc).toBe(fbc)
+    }
+  })
+
+  it("un fbc absurdo no se manda recortado: no se manda", async () => {
+    const fm = installFetchMock()
+    fm.on("graph.facebook.com", () => jsonResponse({}))
+    const ctx = { ip: "201.201.201.201" } as any
+
+    await funnelHandler(
+      req({ eventId: "cf-fbc-largo", event: "Lead", whatsapp: "1123456789", fbc: "fb.1.1.".padEnd(5000, "x") }),
+      ctx,
+    )
+
+    const userData = JSON.parse(String(fm.callsTo("graph.facebook.com")[0].init?.body)).data[0].user_data
+    expect(userData.fbc).toBeUndefined()
+    expect(userData.client_ip_address).toBe("201.201.201.201") // el resto del evento va igual
+  })
+
   // El mail sólo se acepta en Lead, InitiateCheckout y turno_seleccionado (salen
   // después del paso askEmail del chat). AddToCart dispara ANTES de que la
   // persona deje el mail, así que un `email` ahí no es legítimo y se ignora.

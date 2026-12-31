@@ -13,6 +13,8 @@ const KEY_RE = /^[a-zA-Z0-9-]{6,80}$/
 const RATE_LIMIT_MAX = 150
 const RATE_LIMIT_WINDOW_MS = 60 * 60 * 1000
 const MAX_STR = 200
+// Tope propio para el código del clic del anuncio (ver clickCode).
+const MAX_FBC = 1000
 
 type Body = {
   eventId?: string
@@ -53,6 +55,14 @@ function safeEmail(eventName: FunnelEventName, v: unknown): string | undefined {
 
 function str(v: unknown): string | undefined {
   return typeof v === "string" && v ? v.slice(0, MAX_STR) : undefined
+}
+
+// El código del clic del anuncio (fbc) va ENTERO o no va: recortado ya es otro
+// código y Meta no puede unir el evento con el clic. Antes pasaba por str(), y
+// medido el 30/12/2026, de 89 reservas con código 51 pasaban de 200 letras (la
+// más larga, 231). El tope queda sólo porque el endpoint es público.
+function clickCode(v: unknown): string | undefined {
+  return typeof v === "string" && v && v.length <= MAX_FBC ? v : undefined
 }
 
 // Hasta 5 ids de contenido, string, cada uno acotado — evita que un cliente
@@ -124,7 +134,7 @@ export default async (req: Request, ctx: Context): Promise<Response> => {
       email: safeEmail(body.event as FunnelEventName, body.email),
       externalId: str(body.externalId),
       fbp: str(body.fbp),
-      fbc: str(body.fbc),
+      fbc: clickCode(body.fbc),
       clientIpAddress: ctx.ip || undefined,
       clientUserAgent: req.headers.get("user-agent") || undefined,
       // Geo que Netlify ya resolvió en el edge desde la IP — gratis, no se le
@@ -160,7 +170,7 @@ export default async (req: Request, ctx: Context): Promise<Response> => {
       const phoneKey = await sha256Hex(normalizePhoneForHash(phone))
       await savePhoneAttribution(phoneKey, {
         fbp: str(body.fbp),
-        fbc: str(body.fbc),
+        fbc: clickCode(body.fbc),
         ip: ctx.ip || undefined,
         userAgent: req.headers.get("user-agent") || undefined,
         city: ctx.geo?.city || undefined,

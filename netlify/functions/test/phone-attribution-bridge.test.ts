@@ -96,6 +96,20 @@ describe("puente teléfono → rastro del anuncio (ventas cerradas por WhatsApp)
     expect(guardado?.ip).toBe("190.10.20.30")
   })
 
+  it("guarda ENTERO el código del clic, aunque pase de 200 letras", async () => {
+    const fm = installFetchMock()
+    fm.on("graph.facebook.com", () => jsonResponse({}))
+    const fbc = "fb.1.1767100000000.".padEnd(231, "x")
+
+    await funnelHandler(
+      leadReq({ eventId: "evento-lead-largo", event: "Lead", whatsapp: TELEFONO, fbc }),
+      CTX_COMPRADOR,
+    )
+
+    const guardado = await getPhoneAttribution(await sha256Hex(normalizePhoneForHash(TELEFONO)))
+    expect(guardado?.fbc).toBe(fbc)
+  })
+
   it("la clave del índice es un hash, no el teléfono en claro", async () => {
     const fm = installFetchMock()
     fm.on("graph.facebook.com", () => jsonResponse({}))
