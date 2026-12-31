@@ -300,9 +300,7 @@ function json(obj) {
 function setupProperties() {
   const props = PropertiesService.getScriptProperties();
   props.setProperty('ADMIN_TOKEN', '1bf8f203f7d5428c88da097596f51551');
-  props.setProperty(
-    'DISCORD_WEBHOOK_URL',
-    'https://discordapp.com/api/webhooks/1494848097791115506/MY24Rmb1HO5oFE0x4Vt8sCLzOzZddTmDZHjE7vea1D1qSV5WSX98zzPrmaxH4IKryoA-'
-  );
+  // DISCORD_WEBHOOK_URL no va escrita acá: este repo es público. Se carga a mano
+  // en Configuración del proyecto → Propiedades de la secuencia de comandos.
   Logger.log('Properties OK: ' + JSON.stringify(props.getProperties()));
 }
