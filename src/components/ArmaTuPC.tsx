@@ -77,6 +77,9 @@ export default function ArmaTuPC() {
                   ${prices.armado.ars.toLocaleString("es-AR")}
                 </span>
                 <span className="text-white/60 text-sm">ARS</span>
+                <span className="basis-full sm:basis-auto text-white/50 text-sm font-mono">
+                  <span className="hidden sm:inline">· </span>USD ${prices.armado.usd.toLocaleString("es-AR")}
+                </span>
               </div>
               <MediosDePago priceArs={prices.armado.ars} />
               <div className="text-white/60 text-sm mt-1">Pago único · Sin mensualidades</div>

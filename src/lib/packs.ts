@@ -1,45 +1,45 @@
 import type { Pack, PackInfo } from "../types/order"
 
+// Precios desde enero de 2027. Tienen que ser los mismos que los del panel.
 export const PACKS: Record<Pack, PackInfo> = {
   platino: {
     id: "platino",
     name: "Platino",
-    price: 50000,
-    usdPrice: 45,
+    price: 65000,
+    usdPrice: 52,
     tagline: "Ajuste completo de tu Windows, por software",
     emoji: "⚡",
   },
   diamante: {
     id: "diamante",
     name: "Diamante",
-    price: 70000,
-    usdPrice: 65,
+    price: 85000,
+    usdPrice: 66,
     tagline: "Todo Platino + entro directo al hardware (BIOS)",
     emoji: "💎",
   },
   formateo: {
     id: "formateo",
     name: "Diamante + Formateo",
-    price: 100000,
-    usdPrice: 90,
+    price: 125000,
+    usdPrice: 94,
     tagline: "Windows instalado desde cero + todo Diamante",
     emoji: "🔄",
   },
   notebooks: {
     id: "notebooks",
     name: "Notebooks",
-    price: 60000,
-    usdPrice: 55,
+    price: 75000,
+    usdPrice: 59,
     tagline: "Máximo rendimiento para tu notebook, sin forzar el procesador",
     emoji: "💻",
   },
-  // Servicio sin sesión remota ni turno (ver src/lib/armado.ts). El precio en
-  // USD sigue la misma relación que los otros packs (~$1.100 por dólar).
+  // Servicio sin sesión remota ni turno (ver src/lib/armado.ts).
   armado: {
     id: "armado",
     name: "Armado de PC",
-    price: 30000,
-    usdPrice: 27,
+    price: 50000,
+    usdPrice: 41,
     tagline: "Te digo qué comprar según tu presupuesto",
     emoji: "🧩",
   },

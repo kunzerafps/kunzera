@@ -4,7 +4,7 @@ Guía para Claude Code al trabajar en este repo. **Se carga sola en cada sesión
 
 ## Qué es
 
-Sitio de reservas de Kunzera (servicio de optimización de PCs, dueño: Eze). React 18 + Vite + Netlify Functions (`.mts`) + Netlify Blobs. Dos packs: **PLATINO $50.000** y **DIAMANTE $70.000**.
+Sitio de reservas de Kunzera (servicio de optimización de PCs, dueño: Eze). React 18 + Vite + Netlify Functions (`.mts`) + Netlify Blobs. Dos packs: **PLATINO $65.000** y **DIAMANTE $85.000**.
 
 **`main` deploya a producción automáticamente por Netlify.** Un `git push origin main` sale al aire. Commitear y pushear **solo cuando Eze lo pide**.
 

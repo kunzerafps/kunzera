@@ -10,10 +10,10 @@ function run(events: FlowEvent[], start: FlowContext = initialContext()): FlowCo
 }
 
 describe("pack Diamante + Formateo", () => {
-  it("por Mercado Pago le quedan al menos $100.000 netos", () => {
+  it("por Mercado Pago le quedan al menos $125.000 netos", () => {
     const total = mpTotal(PACKS.formateo.price)
-    expect(total).toBe(114000) // 113.000 hasta el 18/12/2026 (12% de descuento por transferencia)
-    expect(total * (1 - MP_FEE_RATE)).toBeGreaterThanOrEqual(100000)
+    expect(total).toBe(143000) // 113.000 hasta el 18/12/2026 (12% de descuento por transferencia)
+    expect(total * (1 - MP_FEE_RATE)).toBeGreaterThanOrEqual(125000)
   })
 
   it("el texto libre con 'formateo' elige este pack, no Diamante", () => {
@@ -29,6 +29,6 @@ describe("pack Diamante + Formateo", () => {
     ])
     expect(ctx.state).toBe("planPicked")
     expect(ctx.draft.pack).toBe("formateo")
-    expect(ctx.draft.monto).toBe(100000)
+    expect(ctx.draft.monto).toBe(125000)
   })
 })

@@ -162,7 +162,7 @@ describe("capi-funnel", () => {
     const body = JSON.parse(String(fm.callsTo("graph.facebook.com")[0].init?.body))
     expect(body.data[0].event_name).toBe("InitiateCheckout")
     // El monto lo pone el SERVIDOR a partir del pack, no el navegador.
-    expect(body.data[0].custom_data.value).toBe(50000)
+    expect(body.data[0].custom_data.value).toBe(65000)
     expect(body.data[0].custom_data.currency).toBe("ARS")
   })
 
@@ -194,7 +194,7 @@ describe("capi-funnel", () => {
     // ViewContent de la sección no lleva value (no es una compra con monto)
     expect(bodies[0].data[0].custom_data.value).toBeUndefined()
     expect(bodies[1].data[0].event_name).toBe("AddToCart")
-    expect(bodies[1].data[0].custom_data.value).toBe(70000)
+    expect(bodies[1].data[0].custom_data.value).toBe(85000)
     expect(bodies[1].data[0].custom_data.content_ids).toEqual(["diamante"])
   })
 
@@ -224,7 +224,7 @@ describe("capi-funnel", () => {
     const bodies = fm.callsTo("graph.facebook.com").map((c) => JSON.parse(String(c.init?.body)))
     expect(bodies).toHaveLength(1)
     expect(bodies[0].data[0].event_name).toBe("turno_seleccionado")
-    expect(bodies[0].data[0].custom_data.value).toBe(50000)
+    expect(bodies[0].data[0].custom_data.value).toBe(65000)
     expect(bodies[0].data[0].action_source).toBe("website")
     // turno_seleccionado ahora llega con el teléfono ya cargado (askWhatsapp
     // pasó antes en el flujo) — antes iba anónimo.
@@ -427,7 +427,7 @@ describe("capi-funnel", () => {
       )
 
       const cd = JSON.parse(String(fm.callsTo("graph.facebook.com")[0].init?.body)).data[0].custom_data
-      expect(cd.value).toBe(70000) // el precio real, no el inventado
+      expect(cd.value).toBe(85000) // el precio real, no el inventado
       expect(cd.value).not.toBe(999999999)
       expect(cd.currency).toBe("ARS") // la moneda tampoco se acepta del cliente
     })

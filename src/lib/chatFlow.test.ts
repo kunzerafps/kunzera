@@ -556,7 +556,7 @@ describe("eventoDelBoton (botón de la web con el chat ya abierto antes)", () =>
 
 // ─────── 18/12/2026: antes de pagar, y Armado de PC → Diamante ───────
 describe("antes de pagar y después del armado (18/12/2026)", () => {
-  const armado: OrderDraft = { pack: "armado", monto: 30000, nombre: "Juan", whatsapp: "3511234567" }
+  const armado: OrderDraft = { pack: "armado", monto: 50000, nombre: "Juan", whatsapp: "3511234567" }
 
   it("'Revisá tu pedido' muestra los 10 días de soporte, sin el 'se vuelve a cobrar'", () => {
     const ctx = run([
@@ -594,7 +594,7 @@ describe("antes de pagar y después del armado (18/12/2026)", () => {
     const ctx = reduce(confirmed, { type: "SELECT_CHIP", payload: "upsell_diamante", label: "Reservar Diamante" })
     expect(ctx.state).toBe("askName")
     expect(ctx.draft.pack).toBe("diamante")
-    expect(ctx.draft.monto).toBe(70000)
+    expect(ctx.draft.monto).toBe(85000)
     expect(ctx.draft.nombre).toBeUndefined()
     // la confirmación del armado sigue arriba, en el historial
     expect(ctx.messages.some((m) => m.text.includes("Recibí tu pedido de *Armado de PC*"))).toBe(true)

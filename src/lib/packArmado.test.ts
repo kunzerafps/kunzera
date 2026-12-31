@@ -29,11 +29,11 @@ const HASTA_EL_CUESTIONARIO: FlowEvent[] = [
 ]
 
 describe("Armado de PC: precio", () => {
-  it("sale $30.000 y por Mercado Pago quedan al menos $30.000 netos", () => {
-    expect(PACKS.armado.price).toBe(30000)
+  it("sale $50.000 y por Mercado Pago quedan al menos $50.000 netos", () => {
+    expect(PACKS.armado.price).toBe(50000)
     const total = mpTotal(PACKS.armado.price)
     expect(total % 1000).toBe(0)
-    expect(total * (1 - MP_FEE_RATE)).toBeGreaterThanOrEqual(30000)
+    expect(total * (1 - MP_FEE_RATE)).toBeGreaterThanOrEqual(50000)
   })
 })
 
@@ -50,7 +50,7 @@ describe("Armado de PC: chat", () => {
     const ctx = run(HASTA_EL_CUESTIONARIO)
     expect(ctx.state).toBe("armadoTipo")
     expect(ctx.draft.pack).toBe("armado")
-    expect(ctx.draft.monto).toBe(30000)
+    expect(ctx.draft.monto).toBe(50000)
   })
 
   it("los otros packs siguen yendo al selector de turnos", () => {

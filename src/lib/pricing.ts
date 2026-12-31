@@ -26,8 +26,8 @@ export function mpTotal(basePriceArs: number): number {
   //  - el 12% de descuento que dicen las tarjetas (18/12/2026). Con solo la
   //    comisión, Diamante daba 11,4% ($70.000 vs $79.000) y el resto entre
   //    11,5% y 11,8%; Eze eligió subir $1.000 esos precios de MP antes que
-  //    mostrar otro número. Hoy manda este piso: 57.000 / 80.000 / 114.000 /
-  //    69.000 / 35.000, que además aguantan una comisión de MP de hasta 12%.
+  //    mostrar otro número. Hoy manda este piso: 74.000 / 97.000 / 143.000 /
+  //    86.000 / 57.000, que además aguantan una comisión de MP de hasta 12%.
   const porComision = Math.ceil(basePriceArs / (1 - MP_FEE_RATE) / 1000) * 1000
   const porDescuento =
     Math.ceil(basePriceArs / (1 - TRANSFER_DISCOUNT_PCT / 100) / 1000) * 1000

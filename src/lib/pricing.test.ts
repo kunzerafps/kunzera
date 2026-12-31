@@ -5,11 +5,11 @@ import { MP_FEE_RATE, TRANSFER_DISCOUNT_PCT, mpTotal } from "./pricing"
 // todas, y el precio de Mercado Pago se arma para que eso sea cierto.
 describe("precio de Mercado Pago y el 12% de las tarjetas", () => {
   it.each([
-    [50000, 57000], // Platino (no cambió)
-    [70000, 80000], // Diamante (antes 79.000 = 11,4%)
-    [100000, 114000], // Diamante + Formateo (antes 113.000)
-    [60000, 69000], // Notebooks (antes 68.000)
-    [30000, 35000], // Armado de PC (antes 34.000)
+    [65000, 74000], // Platino (hasta 12/2026: 50.000 / 57.000)
+    [85000, 97000], // Diamante (hasta 12/2026: 70.000 / 80.000)
+    [125000, 143000], // Diamante + Formateo (hasta 12/2026: 100.000 / 114.000)
+    [75000, 86000], // Notebooks (hasta 12/2026: 60.000 / 69.000)
+    [50000, 57000], // Armado de PC (hasta 12/2026: 30.000 / 35.000)
   ])("transferencia $%i → Mercado Pago $%i", (base, mp) => {
     expect(mpTotal(base)).toBe(mp)
   })
