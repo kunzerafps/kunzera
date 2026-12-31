@@ -222,7 +222,7 @@ export function buildAdReturnLink(): string | null {
 // Le suma a un mensaje de WhatsApp pre-escrito el link de regreso con
 // fbclid+utm, SOLO si la visita vino de un anuncio. Si no, devuelve el
 // mensaje igual. Un unico lugar para no repetir el mismo ternario en el
-// boton flotante, el footer y los botones "Ir a WhatsApp" del chat.
+// boton flotante y el footer.
 export function withAdReturnLink(message: string): string {
   const back = buildAdReturnLink()
   return back

@@ -4,11 +4,14 @@ import {
   canResume,
   clearDraft,
   clearFiredOnceInSession,
+  clearSubmitted,
   firedOnceInSession,
   loadDraft,
   markAddToCartFiredForPack,
   markFiredOnceInSession,
+  markSubmitted,
   saveDraft,
+  submitWaitMs,
 } from "./storage"
 import type { OrderDraft } from "../types/order"
 
@@ -60,6 +63,35 @@ describe("canResume", () => {
   })
 })
 
+describe("submitWaitMs (espera entre un envío y otro)", () => {
+  afterEach(() => vi.useRealTimers())
+
+  it("sin envíos anteriores se manda en el momento", () => {
+    expect(submitWaitMs()).toBe(0)
+  })
+
+  it("después de mandar hay que esperar lo que falte para los 30 segundos", () => {
+    vi.useFakeTimers({ now: new Date("2026-12-31T15:00:00Z") })
+    markSubmitted()
+    expect(submitWaitMs()).toBe(30_000)
+    vi.advanceTimersByTime(12_000)
+    expect(submitWaitMs()).toBe(18_000)
+    vi.advanceTimersByTime(18_000)
+    expect(submitWaitMs()).toBe(0)
+  })
+
+  it("si el envío falló, 'Reintentar' anda en el momento", () => {
+    markSubmitted()
+    clearSubmitted()
+    expect(submitWaitMs()).toBe(0)
+  })
+
+  it("con el reloj del celular cambiado nunca espera más de 30 segundos", () => {
+    localStorage.setItem("kz_last_submit", String(Date.now() + 3600 * 1000))
+    expect(submitWaitMs()).toBe(30_000)
+  })
+})
+
 describe("loadDraft", () => {
   it("guarda y recupera un draft en un estado retomable", () => {
     saveDraft(draft, "planPicked")
@@ -91,6 +123,16 @@ describe("loadDraft", () => {
     expect(loadDraft()).not.toBeNull()
     saveDraft(draft, "greeting")
     expect(loadDraft()).toBeNull()
+  })
+
+  // 31/12/2026: antes se borraba apenas empezaba a mandarse. Si fallaba y
+  // cerraba la página, el que ya había transferido empezaba de cero.
+  it("mientras se manda queda guardado en el paso del comprobante, sin el archivo", () => {
+    const file = { base64: "x", mime: "image/png", name: "c.png", size: 10 }
+    saveDraft({ ...draft, idempotencyKey: "clave-1", yaPago: true, file }, "submitting")
+    const got = loadDraft()
+    expect(got?.state).toBe("uploadProof")
+    expect(got?.draft).toEqual({ ...draft, idempotencyKey: "clave-1", yaPago: true })
   })
 
   it("clearDraft borra", () => {

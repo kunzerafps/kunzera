@@ -34,7 +34,11 @@ export function canResume(state: FlowState): boolean {
   return RESUMABLE_STATES.includes(state)
 }
 
-export function saveDraft(draft: OrderDraft, state: FlowState): void {
+export function saveDraft(draft: OrderDraft, stateActual: FlowState): void {
+  // Mientras se manda la reserva, el pedido queda guardado en el paso del
+  // comprobante: si falla o cierra la página, al volver sigue ahí en vez de
+  // empezar de cero (31/12/2026). Se borra recién cuando queda confirmado.
+  const state = stateActual === "submitting" ? "uploadProof" : stateActual
   try {
     if (!canResume(state)) {
       clearDraft()
@@ -232,20 +236,32 @@ export function clearFiredOnceInSession(): void {
 const SUBMIT_COOLDOWN_KEY = "kz_last_submit"
 const SUBMIT_COOLDOWN_MS = 30 * 1000
 
-export function canSubmit(): boolean {
+// Cuánto hay que esperar para mandar (0 = ya se puede). Es para el que cierra
+// la página mientras se manda y vuelve enseguida: el primer envío todavía
+// puede estar guardándose, y otro igual quedaría duplicado en la planilla.
+export function submitWaitMs(): number {
   try {
-    const raw = localStorage.getItem(SUBMIT_COOLDOWN_KEY)
-    if (!raw) return true
-    const last = parseInt(raw, 10) || 0
-    return Date.now() - last > SUBMIT_COOLDOWN_MS
+    const last = parseInt(localStorage.getItem(SUBMIT_COOLDOWN_KEY) || "", 10) || 0
+    const falta = last + SUBMIT_COOLDOWN_MS - Date.now()
+    return Math.min(Math.max(falta, 0), SUBMIT_COOLDOWN_MS)
   } catch {
-    return true
+    return 0
   }
 }
 
 export function markSubmitted(): void {
   try {
     localStorage.setItem(SUBMIT_COOLDOWN_KEY, String(Date.now()))
+  } catch {
+    // noop
+  }
+}
+
+// El envío falló: "Reintentar" (o elegir otro turno) tiene que andar en el
+// momento. Antes quedaba 30 segundos sin hacer nada (31/12/2026).
+export function clearSubmitted(): void {
+  try {
+    localStorage.removeItem(SUBMIT_COOLDOWN_KEY)
   } catch {
     // noop
   }

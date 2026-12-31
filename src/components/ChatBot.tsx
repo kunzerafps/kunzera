@@ -120,7 +120,8 @@ export default function ChatBot() {
   }, [flow.open])
 
   // Volvió de transferir desde la app del banco: si el pedido guardado quedó
-  // en la pantalla de pago o en "subir comprobante", se abre solo ahí. Antes
+  // en la pantalla de pago o en "subir comprobante", se abre solo ahí. También
+  // si ya pagó y le falta elegir otro turno (31/12/2026). Antes
   // el aviso "Tenés un pedido sin terminar" aparecía únicamente si la persona
   // abría el chat por su cuenta, y muchos no volvían a tocar "Ya pagué".
   // Cuenta como apertura automática: NO manda Contact.
@@ -129,7 +130,7 @@ export default function ChatBot() {
   useEffect(() => {
     if (new URLSearchParams(window.location.search).has("mp")) return
     const r = flow.resumable
-    if (!r || (r.state !== "payment" && r.state !== "uploadProof")) return
+    if (!r || (r.state !== "payment" && r.state !== "uploadProof" && !r.draft.yaPago)) return
     if (r.draft.idempotencyKey && mpStartedFor() === r.draft.idempotencyKey) return
     // Una sola vez por visita: si lo cierra, no se le vuelve a abrir en cada recarga.
     try {

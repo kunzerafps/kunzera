@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { generateSlots } from "./slots"
+import { generateSlots, turnoVencido } from "./slots"
 
 // Lunes 30/11/2026 a las 08:00 AR: la semana entera queda por delante.
 const NOW = new Date("2026-11-30T08:00:00-03:00")
@@ -9,6 +9,27 @@ function hoursOf(dayKey: string): string[] {
     .filter((s) => s.dayKey === dayKey)
     .map((s) => s.hour)
 }
+
+describe("turnoVencido", () => {
+  const TURNO = "2026-11-30T17:00:00.000Z" // 14:00 AR
+  const alas = (hora: string) => new Date(`2026-11-30T${hora}:00-03:00`)
+
+  it("antes de la hora, o unos minutos tarde, el turno sigue valiendo", () => {
+    expect(turnoVencido(TURNO, alas("13:00"))).toBe(false)
+    expect(turnoVencido(TURNO, alas("14:00"))).toBe(false)
+    expect(turnoVencido(TURNO, alas("14:19"))).toBe(false)
+  })
+
+  it("cuando ya pasó el siguiente, no", () => {
+    expect(turnoVencido(TURNO, alas("14:20"))).toBe(true)
+    expect(turnoVencido(TURNO, alas("17:00"))).toBe(true)
+  })
+
+  it("sin turno (o con uno que no se entiende) no frena nada", () => {
+    expect(turnoVencido(undefined, alas("17:00"))).toBe(false)
+    expect(turnoVencido("cualquier cosa", alas("17:00"))).toBe(false)
+  })
+})
 
 describe("generateSlots — horario por día", () => {
   it("lunes, martes, miércoles y viernes terminan a las 19:20 (sin 19:40)", () => {

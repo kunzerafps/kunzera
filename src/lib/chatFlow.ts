@@ -7,10 +7,9 @@ import type {
 } from "../types/order"
 import { PACKS, isPack } from "./packs"
 import { armadoDeadline, armadoResumen } from "./armado"
-import { formatARS, formatSlotLabel } from "./formatters"
+import { formatARS, formatSlotFull, formatSlotLabel } from "./formatters"
 import { randomId } from "./crypto"
 import { MP_ALIAS, waLink, WHATSAPP_MESSAGE_GENERAL } from "./constants"
-import { withAdReturnLink } from "./deeplink"
 import { getArs } from "./prices"
 
 export type FlowContext = {
@@ -285,7 +284,7 @@ function confirmedMessages(draft: OrderDraft, _fileUrl: string): ChatMessage[] {
   }
   return [
     bot(
-      `¡Listo! 🎉 Tu turno quedó reservado para *${formatSlotLabel(draft.turno!)}*.\n\nTe escribo al WhatsApp 10 minutos antes de la hora pactada. Mientras tanto, descargá AnyDesk desde anydesk.com. Si tu pack incluye optimización de BIOS, al momento de configurarla te hago una videollamada por WhatsApp para que puedas enfocarme el monitor y la hacemos juntos.\n\nPodés cambiar el turno una sola vez, avisando por WhatsApp con al menos 24 horas de anticipación. Tenés 10 días de soporte por WhatsApp desde el día de la optimización.`,
+      `¡Listo! 🎉 Tu turno quedó reservado para *${formatSlotFull(draft.turno!)}*.\n\nTe escribo al WhatsApp 10 minutos antes de la hora pactada. Mientras tanto, descargá AnyDesk desde anydesk.com. Si tu pack incluye optimización de BIOS, al momento de configurarla te hago una videollamada por WhatsApp para que puedas enfocarme el monitor y la hacemos juntos.\n\nPodés cambiar el turno una sola vez, avisando por WhatsApp con al menos 24 horas de anticipación. Tenés 10 días de soporte por WhatsApp desde el día de la optimización.`,
       { variant: "success" },
     ),
   ]
@@ -315,32 +314,27 @@ function pendingMessages(draft: OrderDraft): ChatMessage[] {
   ]
 }
 
-function errorMessages(_error: string, draft: OrderDraft): ChatMessage[] {
-  const fallbackMsg =
-    draft.pack === "armado"
-      ? `Hola! Quiero pedir el Armado de PC. Nombre: ${draft.nombre || "-"}. ${armadoResumen(draft)}`
-      : `Hola! Quiero reservar el pack ${PACKS[draft.pack!]?.name || ""} — turno ${draft.turno ? formatSlotLabel(draft.turno) : ""}. ` +
-        `Nombre: ${draft.nombre || "-"}.`
-  // La reserva NO se guardó, así que acá sí tiene sentido arrastrar el link
-  // de regreso de anuncio: si la persona vino de una pauta y sigue por
-  // WhatsApp, la compra que se cierre después (manual o web) mantiene la
-  // atribución. Sin anuncio de origen, withAdReturnLink() no cambia nada.
-  return [
-    bot(
-      "Ups, hubo un problema al guardar tu reserva. Podés reintentar o continuar por WhatsApp con tus datos ya cargados.",
-      {
-        chips: [
-          { label: "Reintentar", payload: "retry" },
-          { label: "Empezar de nuevo", payload: "reset" },
-        ],
-        link: { label: "Ir a WhatsApp", href: waLink(withAdReturnLink(fallbackMsg)) },
-      },
-    ),
-  ]
-}
+// Acá se llega siempre después de subir el comprobante, o sea que la persona
+// YA pagó (31/12/2026): se le dice que no transfiera de nuevo. A propósito NO
+// lleva botón de WhatsApp: el turno quedaría sin cargar en la planilla y otra
+// persona lo podría sacar. La única salida es cargarlo acá: Reintentar manda
+// el mismo comprobante y, si el turno se ocupó, elige otro (slotTakenMessage).
+// Si cierra, al volver a entrar el chat se abre solo en el comprobante.
+const errorMessage: ChatMessage = bot(
+  "Ups, no se pudo guardar tu reserva. *Si ya transferiste, no lo hagas de nuevo.* Tocá Reintentar y se manda otra vez. Si no anda, volvé a entrar en un rato y subí el mismo comprobante.",
+  {
+    chips: [
+      { label: "Reintentar", payload: "retry" },
+      { label: "Empezar de nuevo", payload: "reset" },
+    ],
+  },
+)
 
+// Llega cuando ya mandó el comprobante y su turno se ocupó, o volvió cuando la
+// hora ya había pasado (ver useOrderSubmit): elige otro horario y se reserva
+// solo, sin volver a pasar por el pago (31/12/2026).
 const slotTakenMessage: ChatMessage = bot(
-  "Ese turno se acaba de ocupar 😕 Elegí otro por favor.",
+  "Ese turno ya no está disponible 😕 Elegí otro y te lo reservo. *No tenés que pagar de nuevo.*",
 )
 
 // Mensaje(s) del bot que corresponden a cada estado retomable, para
@@ -363,7 +357,7 @@ function resumeMessages(state: FlowState, draft: OrderDraft): ChatMessage[] {
     case "askEmail":
       return askEmailMessages()
     case "pickSlot":
-      return pickSlotMessages()
+      return draft.yaPago ? [slotTakenMessage, ...pickSlotMessages()] : pickSlotMessages()
     case "armadoTipo":
       return armadoTipoMessages()
     case "armadoPresupuesto":
@@ -664,6 +658,14 @@ export function reduce(ctx: FlowContext, ev: FlowEvent): FlowContext {
       if (ev.type === "PICK_SLOT") {
         const withUser = pushUser(ctx, formatSlotLabel(ev.slotIso))
         const draftNext = { ...ctx.draft, turno: ev.slotIso }
+        // Ya pagó y le ocuparon el turno: se manda con el horario nuevo. Si
+        // cerró la página, el comprobante no quedó guardado y se lo pide de
+        // nuevo (el comprobante, no la plata).
+        if (draftNext.yaPago) {
+          const paso = draftNext.file ? "submitting" : "uploadProof"
+          const mensajes = draftNext.file ? submittingMessages() : uploadProofMessages()
+          return transition({ ...pushMessages(withUser, mensajes), draft: draftNext }, paso)
+        }
         const withBot = pushMessages(withUser, reviewMessages(draftNext))
         return transition({ ...withBot, draft: draftNext }, "review")
       }
@@ -784,7 +786,7 @@ export function reduce(ctx: FlowContext, ev: FlowEvent): FlowContext {
         const key = ctx.draft.idempotencyKey || randomId()
         return {
           ...ctx,
-          draft: { ...ctx.draft, file: ev.file, idempotencyKey: key },
+          draft: { ...ctx.draft, file: ev.file, idempotencyKey: key, yaPago: true },
           state: "submitting",
           mode: "expanded",
           messages: [...ctx.messages, { ...submittingMessages()[0], id: ctx.nextId }],
@@ -810,7 +812,7 @@ export function reduce(ctx: FlowContext, ev: FlowEvent): FlowContext {
             "pickSlot",
           )
         }
-        const withBot = pushMessages(ctx, errorMessages(ev.error, ctx.draft))
+        const withBot = pushMessages(ctx, [errorMessage])
         return transition({ ...withBot, error: ev.error }, "error")
       }
       break

@@ -32,6 +32,16 @@ function arDateTime(dayKey: string, hour: number, minute: number): Date {
   return new Date(`${dayKey}T${hh}:${mm}:00-03:00`)
 }
 
+/**
+ * true si la hora del turno pasó hace rato (más de un turno entero). El margen
+ * es a propósito: hay quien termina de reservar unos minutos tarde y se atiende
+ * igual.
+ */
+export function turnoVencido(iso: string | undefined, now: Date = new Date()): boolean {
+  if (!iso) return false
+  return now.getTime() - new Date(iso).getTime() >= SLOT_STEP_MIN * 60_000
+}
+
 function addDays(dayKey: string, n: number): string {
   const d = new Date(`${dayKey}T12:00:00-03:00`)
   d.setUTCDate(d.getUTCDate() + n)

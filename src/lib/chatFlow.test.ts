@@ -364,6 +364,15 @@ describe("chatFlow reducer — regresiones", () => {
     expect(ctx.draft.turno).toBeUndefined()
   })
 
+  it("el ¡Listo! dice el día y la fecha, no 'Hoy' ni 'Pasado'", () => {
+    const ctx = reduce(initialContext(), {
+      type: "MP_RETURN",
+      status: "success",
+      draft: { pack: "platino", monto: 50000, nombre: "Juan", whatsapp: "3511234567", turno: SLOT },
+    })
+    expect(ctx.messages[0].text).toContain("reservado para *sábado 5/9 a las 12:00*")
+  })
+
   it("confirmed es terminal: solo RESET lo saca (salvo el chip de Diamante del armado)", () => {
     const confirmed = reduce(initialContext(), {
       type: "MP_RETURN",
@@ -374,6 +383,93 @@ describe("chatFlow reducer — regresiones", () => {
     expect(ignored).toBe(confirmed) // no cambió
     const reset = reduce(confirmed, { type: "RESET" })
     expect(reset.state).toBe("greeting")
+  })
+})
+
+// ─────── Ya pagó y la reserva no se guardó (31/12/2026) ───────
+describe("chatFlow reducer — ya mandó el comprobante y algo falla", () => {
+  const OTRO = "2026-09-07T18:20:00.000Z"
+  const archivo = { base64: "x", mime: "image/png", name: "c.png", size: 10 }
+  const enviando = () =>
+    run([
+      { type: "OPEN" },
+      { type: "PICK_PACK", pack: "diamante" },
+      { type: "SET_NAME", value: "Juan Perez" },
+      { type: "SET_WHATSAPP", value: "3511234567" },
+      { type: "SET_EMAIL", value: "juan@gmail.com" },
+      { type: "PICK_SLOT", slotIso: SLOT },
+      { type: "CONFIRM_REVIEW" },
+      { type: "SET_ORDER_KEY", key: "clave-1" },
+      { type: "CONFIRM_PAYMENT" },
+      { type: "UPLOAD_FILE", file: archivo },
+    ])
+  const vecesQuePidePagar = (ctx: FlowContext) => ctx.messages.filter((m) => m.text.includes("Pagá *")).length
+
+  // Sin botón de WhatsApp a propósito: por ahí el turno queda sin cargar y
+  // otra persona lo puede sacar.
+  it.each(["diamante", "armado"] as const)(
+    "le dice que no transfiera de nuevo y no lo manda a WhatsApp (%s)",
+    (pack) => {
+      const base = enviando()
+      const ctx = reduce({ ...base, draft: { ...base.draft, pack } }, { type: "SUBMIT_ERR", error: "network" })
+      expect(ctx.state).toBe("error")
+      const ultimo = ctx.messages[ctx.messages.length - 1]
+      expect(ultimo.text).toContain("no lo hagas de nuevo")
+      expect(ultimo.text).not.toMatch(/whatsapp/i)
+      expect(ultimo.link).toBeUndefined()
+      expect(ultimo.chips?.map((c) => c.payload)).toEqual(["retry", "reset"])
+    },
+  )
+
+  it("Reintentar vuelve a mandar el mismo pedido, con su comprobante", () => {
+    const fallo = reduce(enviando(), { type: "SUBMIT_ERR", error: "network" })
+    const ctx = reduce(fallo, { type: "SELECT_CHIP", payload: "retry", label: "Reintentar" })
+    expect(ctx.state).toBe("submitting")
+    expect(ctx.draft).toEqual(fallo.draft)
+    expect(ctx.draft.file).toEqual(archivo)
+  })
+
+  it("si le ocuparon el turno, elige otro y se manda sin volver a pagar", () => {
+    const ocupado = reduce(enviando(), { type: "SUBMIT_ERR", error: "slot_taken" })
+    expect(ocupado.messages.some((m) => m.text.includes("No tenés que pagar de nuevo"))).toBe(true)
+    const ctx = reduce(ocupado, { type: "PICK_SLOT", slotIso: OTRO })
+    expect(ctx.state).toBe("submitting")
+    expect(ctx.draft.turno).toBe(OTRO)
+    expect(ctx.draft.file).toEqual(archivo)
+    expect(ctx.draft.idempotencyKey).toBe("clave-1")
+    expect(vecesQuePidePagar(ctx)).toBe(1)
+    const listo = reduce(ctx, { type: "SUBMIT_OK", fileUrl: "" })
+    expect(listo.state).toBe("confirmed")
+    expect(listo.messages[listo.messages.length - 1].text).toContain("lunes 7/9 a las 15:20")
+  })
+
+  it("si además cerró la página, al elegir turno le pide el comprobante y no la plata", () => {
+    const { file: _file, ...guardado } = reduce(enviando(), { type: "SUBMIT_ERR", error: "slot_taken" }).draft
+    const vuelve = reduce(initialContext(), { type: "HYDRATE", draft: guardado, state: "pickSlot" })
+    expect(vuelve.messages.some((m) => m.text.includes("No tenés que pagar de nuevo"))).toBe(true)
+    const ctx = reduce(vuelve, { type: "PICK_SLOT", slotIso: OTRO })
+    expect(ctx.state).toBe("uploadProof")
+    expect(ctx.draft.turno).toBe(OTRO)
+    expect(vecesQuePidePagar(ctx)).toBe(0)
+  })
+
+  it("el que todavía no pagó sigue pasando por el resumen y el pago", () => {
+    const ctx = run([
+      { type: "OPEN" },
+      { type: "PICK_PACK", pack: "diamante" },
+      { type: "SET_NAME", value: "Juan Perez" },
+      { type: "SET_WHATSAPP", value: "3511234567" },
+      { type: "SET_EMAIL", value: "juan@gmail.com" },
+      { type: "PICK_SLOT", slotIso: SLOT },
+    ])
+    expect(ctx.state).toBe("review")
+    expect(ctx.draft.yaPago).toBeUndefined()
+  })
+
+  it("'Empezar de nuevo' arranca un pedido limpio: ahí sí se paga", () => {
+    const fallo = reduce(enviando(), { type: "SUBMIT_ERR", error: "network" })
+    expect(reduce(fallo, { type: "RESET" }).draft).toEqual({})
+    expect(reduce(fallo, { type: "SELECT_CHIP", payload: "reset", label: "Empezar de nuevo" }).draft).toEqual({})
   })
 })
 

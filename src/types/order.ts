@@ -64,6 +64,9 @@ export type OrderDraft = {
     size: number
   }
   idempotencyKey?: string
+  // Ya subió el comprobante de este pedido. Si la reserva no se guarda o se
+  // ocupa el turno, no se le vuelve a pedir la plata (31/12/2026).
+  yaPago?: boolean
 }
 
 export type Order = {

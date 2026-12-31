@@ -3,8 +3,9 @@ import { submitOrder } from "../lib/appsScript"
 import { uploadComprobante } from "../lib/comprobante"
 import type { FlowEvent, OrderDraft } from "../types/order"
 import { randomId } from "../lib/crypto"
-import { canSubmit, markSubmitted } from "../lib/storage"
+import { clearSubmitted, markSubmitted, submitWaitMs } from "../lib/storage"
 import { enviarArmadoConReintento, prepararArmado } from "../lib/armado"
+import { turnoVencido } from "../lib/slots"
 
 type Return = {
   submit: (draft: OrderDraft) => Promise<void>
@@ -15,15 +16,16 @@ export function useOrderSubmit(dispatch: (ev: FlowEvent) => void): Return {
   // Sobrevive a que el chat se cierre/reabra (FlowRenderer se desmonta y
   // vuelve a montar, pero este hook vive en ChatBot.tsx, que no). Sin esto,
   // reabrir el chat mientras un envío sigue en curso dispara un segundo
-  // submit real y le muestra al cliente un error de "cooldown" aunque el
-  // primer envío termine bien poco después.
+  // submit real aunque el primer envío termine bien poco después.
   const inFlightRef = useRef(false)
 
   const submit = useCallback(
     async (draft: OrderDraft) => {
       if (inFlightRef.current) return
-      if (!canSubmit()) {
-        dispatch({ type: "SUBMIT_ERR", error: "cooldown" })
+      // Volvió más tarde y la hora de su turno ya pasó: elige otro, igual que
+      // si se lo hubieran ocupado, en vez de quedar cargado en el pasado.
+      if (draft.pack !== "armado" && turnoVencido(draft.turno)) {
+        dispatch({ type: "SUBMIT_ERR", error: "slot_taken" })
         return
       }
       if (!idempotencyRef.current) {
@@ -33,6 +35,8 @@ export function useOrderSubmit(dispatch: (ev: FlowEvent) => void): Return {
 
       inFlightRef.current = true
       dispatch({ type: "SUBMIT_START" })
+      const espera = submitWaitMs()
+      if (espera > 0) await new Promise((r) => setTimeout(r, espera))
       markSubmitted()
 
       // Armado de PC: la fecha límite de entrega se cuenta desde AHORA, y si
@@ -53,6 +57,7 @@ export function useOrderSubmit(dispatch: (ev: FlowEvent) => void): Return {
         dispatch({ type: "SUBMIT_OK", fileUrl: result.fileUrl || "" })
         idempotencyRef.current = ""
       } else {
+        clearSubmitted()
         dispatch({ type: "SUBMIT_ERR", error: result.error })
       }
     },

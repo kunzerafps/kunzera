@@ -92,6 +92,27 @@ export function formatSlotLabel(iso: string | Date | null | undefined, now: Date
   }
 }
 
+// Día y hora completos, para lo que el cliente guarda:
+// "Pasado 14:00" deja de ser cierto al otro día (31/12/2026).
+// Ej: "sábado 2/1 a las 14:00".
+export function formatSlotFull(iso: string | Date | null | undefined): string {
+  const slot = toValidDate(iso)
+  if (!slot) return "—"
+  const hour = formatTimeAR(slot)
+  try {
+    const parts = new Intl.DateTimeFormat("es-AR", {
+      timeZone: TIMEZONE,
+      weekday: "long",
+      day: "numeric",
+      month: "numeric",
+    }).formatToParts(slot)
+    const get = (type: string) => parts.find((p) => p.type === type)?.value ?? ""
+    return `${get("weekday")} ${get("day")}/${get("month")} a las ${hour}`
+  } catch {
+    return hour
+  }
+}
+
 export function formatDayLabel(dayKey: string, now: Date = new Date()): string {
   if (!dayKey) return "—"
   const todayKey = getDayInAR(now)

@@ -12,6 +12,7 @@ import { mpTotal } from "../../lib/pricing"
 import { trackServerBackedEvent } from "../../lib/pixel"
 import { packEventParams } from "../../lib/prices"
 import { captureAttribution } from "../../lib/attributionCapture"
+import { enInstagram } from "../../lib/navegador"
 
 type Props = {
   draft: OrderDraft
@@ -422,8 +423,13 @@ export default function PaymentStep({ draft, onPaid, onBack, onKeyReady }: Props
               <li><b className="text-white">3.</b> Sacá captura del comprobante.</li>
               <li>
                 <b className="text-white">4.</b> Volvé acá y tocá{" "}
-                <b className="text-green-400">Ya pagué</b> para subirlo. Si se te cierra la página,
-                entrá de nuevo a kunzera.com: tu pedido queda guardado.
+                <b className="text-green-400">Ya pagué</b> para subirlo. Si se te cierra la página,{" "}
+                {/* Adentro de Instagram no se le promete que el pedido queda
+                    guardado: si después abre kunzera.com en Chrome o Safari,
+                    ahí no está (31/12/2026). */}
+                {enInstagram()
+                  ? "entrá a kunzera.com, cargá tus datos de nuevo y subí el mismo comprobante."
+                  : "entrá de nuevo a kunzera.com: tu pedido queda guardado."}
               </li>
             </ol>
           ) : (
